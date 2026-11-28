@@ -1,0 +1,534 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مشکلات مدرسه</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Tahoma, sans-serif;
+    background: linear-gradient(135deg,#e0f2fe,#f3e8ff,#fff7ed);
+    color: #243047;
+    min-height: 100vh;
+    text-align: center;
+}
+
+/* مشخصات دانش آموز */
+.student {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 1000;
+    background: linear-gradient(135deg,#f59e0b,#f97316);
+    color: white;
+    padding: 13px 18px;
+    border-radius: 16px;
+    box-shadow: 0 5px 18px #0003;
+    font-weight: bold;
+    line-height: 2;
+    min-width: 180px;
+}
+
+.student-name {
+    font-size: 16px;
+}
+
+/* دکمه اعضای گروه */
+.members-button {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px;
+    border: 1px solid #ffffff80;
+    border-radius: 10px;
+    background: #ffffff35;
+    color: white;
+    font-family: Tahoma;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.members-button:hover {
+    background: #ffffff60;
+}
+
+/* فهرست اعضا */
+.members-list {
+    display: none;
+    margin-top: 10px;
+    padding: 10px;
+    background: white;
+    color: #6d28d9;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px #0002;
+    font-size: 13px;
+    line-height: 2.5;
+}
+
+.members-list div {
+    border-bottom: 1px solid #eee;
+}
+
+.members-list div:last-child {
+    border-bottom: none;
+}
+
+/* سربرگ */
+header {
+    background: linear-gradient(135deg,#6d28d9,#2563eb,#0891b2);
+    color: white;
+    padding: 65px 20px 35px;
+    border-radius: 0 0 35px 35px;
+    box-shadow: 0 8px 25px #0002;
+}
+
+header h1 {
+    font-size: 32px;
+    margin: 10px;
+}
+
+header p {
+    font-size: 17px;
+    line-height: 2;
+}
+
+/* صفحه اصلی */
+.intro {
+    text-align: center;
+    margin: 35px 15px;
+}
+
+.intro h2 {
+    color: #6d28d9;
+}
+
+.circles {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 35px;
+    padding: 25px;
+    margin: 30px auto;
+}
+
+.circle {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: 6px solid white;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 25px;
+    cursor: pointer;
+    box-shadow: 0 10px 25px #0002;
+    transition: .3s;
+}
+
+.circle:hover {
+    transform: scale(1.08) rotate(2deg);
+}
+
+.circle1 {
+    background: linear-gradient(135deg,#ef4444,#f97316);
+}
+
+.circle2 {
+    background: linear-gradient(135deg,#8b5cf6,#6366f1);
+}
+
+.circle3 {
+    background: linear-gradient(135deg,#06b6d4,#0ea5e9);
+}
+
+/* صفحه مشکلات */
+.problem-page {
+    display: none;
+    max-width: 950px;
+    margin: 40px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 25px;
+    box-shadow: 0 10px 35px #0002;
+    animation: appear .4s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* دکمه بازگشت */
+.back {
+    display: block;
+    margin: 0 auto 25px 0;
+    background: #334155;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    font-family: Tahoma;
+}
+
+.back:hover {
+    background: #475569;
+}
+
+.problem-title {
+    text-align: center;
+    font-size: 28px;
+    margin: 25px 0;
+}
+
+/* کادرهای متن */
+.box {
+    padding: 25px;
+    margin: 20px 0;
+    border-radius: 20px;
+    line-height: 2.3;
+    font-size: 17px;
+    text-align: right;
+}
+
+.box h3 {
+    margin-top: 0;
+}
+
+.red-box {
+    background: #fff1f2;
+    border-right: 7px solid #ef4444;
+}
+
+.orange-box {
+    background: #fff7ed;
+    border-right: 7px solid #f97316;
+}
+
+.blue-box {
+    background: #eff6ff;
+    border-right: 7px solid #3b82f6;
+}
+
+.green-box {
+    background: #ecfdf5;
+    border-right: 7px solid #10b981;
+}
+
+.purple-box {
+    background: #f5f3ff;
+    border-right: 7px solid #8b5cf6;
+}
+
+/* پایین سایت */
+footer {
+    text-align: center;
+    padding: 30px 15px;
+    margin-top: 40px;
+    color: #64748b;
+    line-height: 2;
+}
+
+@media(max-width:600px) {
+    header h1 {
+        font-size: 24px;
+    }
+
+    .student {
+        position: relative;
+        top: auto;
+        right: auto;
+        display: inline-block;
+        margin: 12px;
+    }
+
+    .circle {
+        width: 180px;
+        height: 180px;
+        font-size: 17px;
+    }
+
+    .problem-page {
+        margin: 20px 12px;
+        padding: 18px;
+    }
+
+    .problem-title {
+        font-size: 23px;
+    }
+
+    .box {
+        font-size: 15px;
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- مشخصات و اعضای گروه -->
+<div class="student">
+
+    <div class="student-name">
+        امیرمحمد فرجی
+        <br>
+        ۸.۳
+    </div>
+
+    <button class="members-button"
+    onclick="toggleMembers()">
+        اعضای گروه ▼
+    </button>
+
+    <div class="members-list" id="members">
+
+        <div>امیرمحمد فرجی</div>
+        <div>کسری کربلایی علی</div>
+        <div>امیرعلی شیبانی</div>
+        <div>امیر محمد هندوئی</div>
+        <div>اشکان درویش</div>
+
+    </div>
+
+</div>
+
+<!-- سربرگ -->
+<header>
+    <h1>مدرسه بهتر، آینده بهتر</h1>
+    <p>
+        بررسی مشکلات مدرسه و ارائه راهکارهای مناسب
+        <br>
+        برای داشتن محیطی بهتر و آرام‌تر
+    </p>
+</header>
+
+<!-- صفحه اصلی -->
+<div id="home">
+
+    <div class="intro">
+        <h2>مشکلات مدرسه ما</h2>
+        <p>
+            برای مشاهده هر مشکل، روی دایره مربوط به آن کلیک کنید.
+        </p>
+    </div>
+
+    <div class="circles">
+
+        <button class="circle circle1" onclick="openPage(1)">
+            گرمایش کلاس‌ها در زمستان
+        </button>
+
+        <button class="circle circle2" onclick="openPage(2)">
+            استفاده از گوشی در مدرسه
+        </button>
+
+        <button class="circle circle3" onclick="openPage(3)">
+            سرمایش کلاس‌ها در بهار و پاییز
+        </button>
+
+    </div>
+
+</div>
+
+<!-- مشکل اول -->
+<div id="page1" class="problem-page">
+
+    <button class="back" onclick="goBack()">← بازگشت</button>
+
+    <h2 class="problem-title" style="color:#ef4444">
+        گرمایش کلاس‌ها در زمستان
+    </h2>
+
+    <div class="box red-box">
+        <h3>شرح مشکل</h3>
+
+        در فصل زمستان، هوای کلاس‌های مدرسه ما گاهی بسیار سرد
+        می‌شود. به دلیل کم بودن گرمای وسایل گرمایشی، دمای کلاس
+        برای حضور دانش‌آموزان مناسب نیست. سرد بودن کلاس می‌تواند
+        باعث شود دانش‌آموزان هنگام درس خواندن احساس ناراحتی کنند،
+        تمرکز کمتری داشته باشند و نتوانند به خوبی به توضیحات
+        آموزگار گوش دهند. همچنین نشستن طولانی‌مدت در محیط سرد
+        می‌تواند شرایط درس خواندن را دشوارتر کند. گرم بودن مناسب
+        کلاس یکی از نیازهای مهم برای داشتن محیط آموزشی سالم،
+        آرام و مناسب است.
+    </div>
+
+    <div class="box orange-box">
+        <h3>اهمیت این مشکل</h3>
+
+        دمای مناسب کلاس تأثیر زیادی بر راحتی و تمرکز دانش‌آموزان
+        دارد. وقتی کلاس سرد باشد، ممکن است توجه دانش‌آموزان به
+        جای درس، به سردی هوا و شرایط محیطی جلب شود. مدرسه باید
+        محیطی فراهم کند که دانش‌آموزان در فصل‌های سرد سال بتوانند
+        بدون احساس سرمای زیاد، به فعالیت‌های آموزشی خود بپردازند.
+    </div>
+
+    <div class="box green-box">
+        <h3>راهکار پیشنهادی</h3>
+
+        بهتر است وسایل گرمایشی کلاس‌ها بررسی و در صورت نیاز
+        تعمیر یا تقویت شوند. همچنین می‌توان پیش از شروع کلاس‌ها،
+        دمای محیط را بررسی کرد تا کلاس‌ها شرایط مناسبی داشته
+        باشند. بررسی منظم سیستم گرمایشی و توجه به گزارش
+        دانش‌آموزان درباره سرد بودن کلاس‌ها می‌تواند به حل این
+        مشکل کمک کند.
+    </div>
+
+</div>
+
+<!-- مشکل دوم -->
+<div id="page2" class="problem-page">
+
+    <button class="back" onclick="goBack()">← بازگشت</button>
+
+    <h2 class="problem-title" style="color:#8b5cf6">
+        استفاده از گوشی در مدرسه
+    </h2>
+
+    <div class="box purple-box">
+        <h3>شرح مشکل</h3>
+
+        برخی دانش‌آموزان علاقه دارند گوشی همراه خود را به مدرسه
+        بیاورند. گوشی همراه می‌تواند در مواقع ضروری وسیله‌ای
+        کاربردی باشد، اما استفاده از آن هنگام تدریس باعث
+        حواس‌پرتی و کاهش تمرکز می‌شود. از طرف دیگر، بعضی
+        دانش‌آموزان دوست دارند در زنگ تفریح از گوشی خود استفاده
+        کنند، با خانواده تماس بگیرند یا پیام‌های خود را بررسی
+        کنند. به همین دلیل، بهتر است قوانین استفاده از گوشی
+        در مدرسه به شکل مشخص و منظم تعیین شود.
+    </div>
+
+    <div class="box blue-box">
+        <h3>اهمیت این مشکل</h3>
+
+        استفاده نامناسب از گوشی در کلاس می‌تواند نظم کلاس را
+        به هم بزند و باعث شود دانش‌آموزان به درس توجه کافی
+        نداشته باشند. همچنین استفاده از گوشی در زمان نامناسب
+        ممکن است باعث ایجاد مشکلات آموزشی و انضباطی شود.
+        داشتن یک قانون مشخص می‌تواند هم نظم مدرسه را حفظ کند
+        و هم به نیازهای دانش‌آموزان توجه داشته باشد.
+    </div>
+
+    <div class="box green-box">
+        <h3>راهکار پیشنهادی</h3>
+
+        دانش‌آموزان در صورت اجازه مدرسه بتوانند گوشی خود را
+        به مدرسه بیاورند، اما هنگام ورود آن را در محل مشخص و
+        امنی تحویل دهند. گوشی‌ها در طول کلاس در اختیار
+        دانش‌آموزان نباشند و در زمان زنگ تفریح، با اجازه و
+        رعایت قوانین مدرسه، امکان استفاده از آن‌ها فراهم شود.
+        این روش می‌تواند باعث حفظ نظم کلاس، افزایش تمرکز و
+        رضایت بیشتر دانش‌آموزان شود.
+    </div>
+
+</div>
+
+<!-- مشکل سوم -->
+<div id="page3" class="problem-page">
+
+    <button class="back" onclick="goBack()">← بازگشت</button>
+
+    <h2 class="problem-title" style="color:#0891b2">
+        سرمایش کلاس‌ها در بهار و اوایل پاییز
+    </h2>
+
+    <div class="box blue-box">
+        <h3>شرح مشکل</h3>
+
+        در اوایل پاییز و فصل بهار، بعضی روزها هوای کلاس‌ها
+        گرم می‌شود. در این زمان ممکن است کولرها خاموش باشند
+        و پنکه‌های موجود در کلاس‌ها به دلیل کوچک بودن یا
+        قدرت کم، نتوانند هوای کلاس را به اندازه کافی خنک کنند.
+        گرم بودن کلاس باعث ناراحتی دانش‌آموزان می‌شود و
+        ممکن است تمرکز آن‌ها را هنگام درس خواندن کاهش دهد.
+        در کلاس‌هایی که تعداد دانش‌آموزان زیاد است، این
+        مشکل بیشتر احساس می‌شود.
+    </div>
+
+    <div class="box orange-box">
+        <h3>اهمیت این مشکل</h3>
+
+        هوای گرم و نامناسب می‌تواند باعث خستگی، کاهش تمرکز
+        و دشوار شدن فعالیت‌های درسی شود. دانش‌آموزان باید
+        در محیطی با هوای مناسب درس بخوانند تا بتوانند
+        انرژی و توجه خود را برای یادگیری حفظ کنند.
+        تهویه مناسب کلاس نیز به بهتر شدن شرایط محیطی
+        کمک می‌کند.
+    </div>
+
+    <div class="box green-box">
+        <h3>راهکار پیشنهادی</h3>
+
+        بهتر است در روزهای گرم، کولر کلاس‌ها در صورت امکان
+        روشن شود و پنکه‌ها نیز از نظر اندازه و قدرت بررسی
+        شوند. اگر پنکه‌های کوچک موجود پاسخگوی نیاز کلاس
+        نیستند، می‌توان از پنکه‌های مناسب‌تر استفاده کرد.
+        همچنین باز کردن پنجره‌ها در زمان مناسب برای جریان
+        هوا می‌تواند به بهتر شدن وضعیت کلاس کمک کند.
+    </div>
+
+</div>
+
+<!-- پایین سایت -->
+<footer>
+    تهیه‌شده توسط امیرمحمد فرجی | کلاس ۸.۳
+</footer>
+
+<script>
+
+function openPage(number) {
+
+    document.getElementById("home").style.display = "none";
+
+    document.querySelectorAll(".problem-page").forEach(function(page) {
+        page.style.display = "none";
+    });
+
+    document.getElementById("page" + number).style.display = "block";
+
+    window.scrollTo(0, 0);
+}
+
+function goBack() {
+
+    document.querySelectorAll(".problem-page").forEach(function(page) {
+        page.style.display = "none";
+    });
+
+    document.getElementById("home").style.display = "block";
+
+    window.scrollTo(0, 0);
+}
+
+function toggleMembers() {
+
+    let members = document.getElementById("members");
+
+    if (members.style.display === "block") {
+        members.style.display = "none";
+    } else {
+        members.style.display = "block";
+    }
+
+}
+
+</script>
+
+</body>
+</html>
