@@ -287,6 +287,8 @@
     }
     .support-copy-button:hover { background: rgba(255,255,255,.22); }
     .support-email { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .support-copy-button + .support-phone { margin-top: 10px; }
+    .support-phone { direction: ltr; unicode-bidi: isolate; display: block; color: #c4d1c8; font-size: 13px; }
     .footer-bottom {
       max-width: 1180px;
       margin: 25px auto 0;
@@ -509,6 +511,8 @@
         <p>اگر هنگام استفاده از سایت با مشکلی روبه‌رو شدید، از راه ایمیل زیر به ما پیام دهید:</p>
         <p class="support-email">amirmohammadfaraji126@gmail.com</p>
         <button class="support-copy-button" id="copySupportEmail" type="button">کپی نشانی ایمیل</button>
+        <p class="support-phone">09194202041</p>
+        <button class="support-copy-button" id="copySupportPhone" type="button">کپی شماره تماس</button>
       </div>
     </div>
     <div class="footer-bottom">تمامی حقوق این وب‌سایت محفوظ است.</div>
@@ -880,6 +884,23 @@
     document.getElementById('openCart').addEventListener('click', openCart);
     document.getElementById('closeCart').addEventListener('click', closeCart);
     document.getElementById('checkoutButton').addEventListener('click', createInvoice);
+    document.getElementById('copySupportPhone').addEventListener('click', async () => {
+      const phone = '09194202041';
+      try {
+        await navigator.clipboard.writeText(phone);
+        showToast('شماره تماس کپی شد.');
+      } catch {
+        const helper = document.createElement('textarea');
+        helper.value = phone;
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        const copied = document.execCommand('copy');
+        helper.remove();
+        showToast(copied ? 'شماره تماس کپی شد.' : 'کپی شماره انجام نشد.');
+      }
+    });
     document.getElementById('copySupportEmail').addEventListener('click', async () => {
       const email = 'amirmohammadfaraji126@gmail.com';
       try {
