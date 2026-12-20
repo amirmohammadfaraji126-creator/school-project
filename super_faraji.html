@@ -832,7 +832,7 @@
                   <div class="product-icon" aria-hidden="true">${item[0]}</div>
                   <div class="product-info">
                     <h3>${item[1]}</h3>
-                    <div class="product-price">${formatPrice(item[2])}</div>
+                    <div class="product-price">${category.id === '2-1' ? 'قیمت هر کیلو: ' : ''}${formatPrice(item[2])}</div>
                   </div>
                   <button class="add-button" type="button" data-add="${id}" aria-label="افزودن ${item[1]}">+</button>
                 </article>
