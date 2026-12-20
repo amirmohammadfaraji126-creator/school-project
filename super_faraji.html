@@ -376,6 +376,138 @@
       font-weight: bold;
     }
 
+    .picker-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 76;
+      border: 0;
+      background: rgba(20, 32, 26, .38);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .22s ease, visibility .22s ease;
+    }
+    .picker-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .product-picker {
+      position: fixed;
+      z-index: 77;
+      right: 50%;
+      bottom: 14px;
+      width: min(480px, calc(100% - 24px));
+      padding: 18px;
+      border: 1px solid rgba(36,155,120,.12);
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 16px 55px rgba(0,0,0,.2);
+      transform: translate(50%, calc(100% + 24px));
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform .28s ease, visibility .28s ease;
+    }
+    .product-picker.open {
+      transform: translate(50%, 0);
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .picker-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .picker-close {
+      width: 31px;
+      height: 31px;
+      border: 0;
+      border-radius: 9px;
+      color: var(--muted);
+      background: #f1f3f1;
+      font-size: 19px;
+    }
+    .picker-product {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--green-soft);
+    }
+    .picker-image {
+      width: 72px;
+      height: 72px;
+      flex: 0 0 72px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: #fff;
+      font-size: 42px;
+    }
+    .picker-product h3 { margin-bottom: 4px; font-size: 16px; }
+    .picker-product p { color: var(--muted); font-size: 12px; }
+    .picker-quantity-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .picker-quantity-row > span { font-size: 13px; font-weight: bold; }
+    .picker-quantity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .picker-quantity button {
+      min-width: 42px;
+      height: 38px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--green);
+      background: white;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .picker-quantity button:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+    .picker-quantity strong {
+      min-width: 58px;
+      text-align: center;
+      font-size: 14px;
+    }
+    .picker-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 0;
+      border-top: 1px solid var(--line);
+      font-size: 14px;
+    }
+    .picker-total strong { color: var(--green); font-size: 17px; }
+    .picker-add-button {
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 11px;
+      color: white;
+      background: var(--green);
+      font-weight: bold;
+    }
+    .picker-add-button:hover { background: var(--green-dark); }
+    @media (max-width: 480px) {
+      .product-picker { bottom: 8px; padding: 15px; }
+      .picker-image { width: 62px; height: 62px; flex-basis: 62px; font-size: 36px; }
+    }
+
     #modal {
       position: fixed;
       inset: 0;
@@ -530,6 +662,34 @@
     </div>
   </aside>
 
+  <button id="pickerBackdrop" class="picker-backdrop" type="button" aria-label="بستن پنجره انتخاب محصول"></button>
+  <section id="productPicker" class="product-picker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="picker-top">
+      <span>انتخاب محصول</span>
+      <button id="closeProductPicker" class="picker-close" type="button" aria-label="بستن">×</button>
+    </div>
+    <div class="picker-product">
+      <div id="pickerImage" class="picker-image" aria-hidden="true"></div>
+      <div>
+        <h3 id="pickerTitle"></h3>
+        <p id="pickerUnitPrice"></p>
+      </div>
+    </div>
+    <div class="picker-quantity-row">
+      <span id="pickerQuantityLabel">تعداد</span>
+      <div class="picker-quantity">
+        <button id="pickerDecrease" type="button">−</button>
+        <strong id="pickerQuantity">۱</strong>
+        <button id="pickerIncrease" type="button">+</button>
+      </div>
+    </div>
+    <div class="picker-total">
+      <span>قیمت نهایی</span>
+      <strong id="pickerTotal">۰ تومان</strong>
+    </div>
+    <button id="pickerAddButton" class="picker-add-button" type="button">افزودن به سبد خرید</button>
+  </section>
+
   <div id="modal" role="dialog" aria-modal="true">
     <div class="modal-box" id="modalContent"></div>
   </div>
@@ -578,7 +738,19 @@
       checkout: document.getElementById('checkoutButton'),
       modal: document.getElementById('modal'),
       modalContent: document.getElementById('modalContent'),
-      toast: document.getElementById('toast')
+      toast: document.getElementById('toast'),
+      picker: document.getElementById('productPicker'),
+      pickerBackdrop: document.getElementById('pickerBackdrop'),
+      pickerImage: document.getElementById('pickerImage'),
+      pickerTitle: document.getElementById('pickerTitle'),
+      pickerUnitPrice: document.getElementById('pickerUnitPrice'),
+      pickerQuantityLabel: document.getElementById('pickerQuantityLabel'),
+      pickerQuantity: document.getElementById('pickerQuantity'),
+      pickerTotal: document.getElementById('pickerTotal'),
+      pickerIncrease: document.getElementById('pickerIncrease'),
+      pickerDecrease: document.getElementById('pickerDecrease'),
+      pickerAdd: document.getElementById('pickerAddButton'),
+      pickerClose: document.getElementById('closeProductPicker')
     };
 
     const formatNumber = value => Number(value).toLocaleString('fa-IR');
@@ -594,14 +766,22 @@
           subcategory: category.name,
           icon: product[0],
           name: product[1],
-          price: product[2]
+          price: product[2],
+          isWeighted: category.id === '2-1'
         });
       });
     });
 
     function loadCart() {
       try {
-        return JSON.parse(localStorage.getItem('farajiMarketCart') || '{}');
+        const savedCart = JSON.parse(localStorage.getItem('farajiMarketCart') || '{}');
+        Object.keys(savedCart).forEach(productId => {
+          const product = productList.find(item => item.id === productId);
+          if (product && product.isWeighted && savedCart[productId] > 0 && savedCart[productId] < 100) {
+            savedCart[productId] *= 100;
+          }
+        });
+        return savedCart;
       } catch {
         return {};
       }
@@ -657,10 +837,21 @@
       ELEMENTS.sections.innerHTML = sectionHtml || '<div class="empty-state">محصولی با این نام پیدا نشد.</div>';
     }
 
+    function getLineTotal(product, quantity) {
+      return product.isWeighted
+        ? Math.round(product.price * quantity / 1000)
+        : product.price * quantity;
+    }
+
+    function getQuantityLabel(product, quantity) {
+      return product.isWeighted
+        ? `${formatNumber(quantity)} گرم`
+        : `${formatNumber(quantity)} عدد`;
+    }
+
     function renderCart() {
       const selectedIds = Object.keys(cart).filter(id => cart[id] > 0);
       let totalPrice = 0;
-      let totalCount = 0;
 
       if (!selectedIds.length) {
         ELEMENTS.cartItems.innerHTML = '<div class="empty-state" style="margin-top:18px">سبد خرید شما هنوز خالی است.</div>';
@@ -669,26 +860,27 @@
           const product = getProduct(productId);
           if (!product) return '';
           const quantity = cart[productId];
-          totalPrice += product.price * quantity;
-          totalCount += quantity;
+          const lineTotal = getLineTotal(product, quantity);
+          totalPrice += lineTotal;
 
           return `
             <div class="cart-item">
               <div class="cart-item-icon">${product.icon}</div>
               <div class="cart-item-info">
                 <b>${product.name}</b>
-                <small>${formatPrice(product.price)}</small>
+                <small>${product.isWeighted ? `قیمت هر کیلو: ${formatPrice(product.price)}` : `قیمت هر عدد: ${formatPrice(product.price)}`}</small>
+                <small>${getQuantityLabel(product, quantity)} · ${formatPrice(lineTotal)}</small>
               </div>
               <div class="quantity">
-                <button type="button" data-increase="${productId}" aria-label="افزایش">+</button>
-                <span>${formatNumber(quantity)}</span>
-                <button type="button" data-decrease="${productId}" aria-label="کاهش">−</button>
+                <button type="button" data-increase="${productId}" aria-label="افزایش">${product.isWeighted ? '+100' : '+'}</button>
+                <span>${product.isWeighted ? formatNumber(quantity) + ' گرم' : formatNumber(quantity)}</span>
+                <button type="button" data-decrease="${productId}" aria-label="کاهش">${product.isWeighted ? '−100' : '−'}</button>
               </div>
             </div>`;
         }).join('');
       }
 
-      ELEMENTS.cartCount.textContent = formatNumber(totalCount);
+      ELEMENTS.cartCount.textContent = formatNumber(selectedIds.length);
       ELEMENTS.cartTotal.textContent = formatPrice(totalPrice);
       ELEMENTS.checkout.style.display = selectedIds.length ? 'block' : 'none';
       saveCart();
@@ -701,10 +893,70 @@
       showToast.timeout = setTimeout(() => ELEMENTS.toast.classList.remove('show'), 1600);
     }
 
-    function addToCart(productId) {
-      cart[productId] = (cart[productId] || 0) + 1;
+    let activeProductId = null;
+    let selectionQuantity = 1;
+
+    function updateProductPicker() {
+      const product = getProduct(activeProductId);
+      if (!product) return;
+
+      ELEMENTS.pickerImage.textContent = product.icon;
+      ELEMENTS.pickerTitle.textContent = product.name;
+      ELEMENTS.pickerUnitPrice.textContent = product.isWeighted
+        ? `قیمت هر کیلو: ${formatPrice(product.price)}`
+        : `قیمت هر عدد: ${formatPrice(product.price)}`;
+      ELEMENTS.pickerQuantityLabel.textContent = product.isWeighted ? 'گرم' : 'تعداد';
+      ELEMENTS.pickerQuantity.textContent = formatNumber(selectionQuantity);
+      ELEMENTS.pickerDecrease.textContent = product.isWeighted ? '−100' : '−';
+      ELEMENTS.pickerIncrease.textContent = product.isWeighted ? '+100' : '+';
+      ELEMENTS.pickerDecrease.disabled = selectionQuantity <= (product.isWeighted ? 100 : 1);
+      ELEMENTS.pickerTotal.textContent = formatPrice(getLineTotal(product, selectionQuantity));
+    }
+
+    function openProductPicker(productId) {
+      const product = getProduct(productId);
+      if (!product) return;
+      activeProductId = productId;
+      selectionQuantity = product.isWeighted ? 100 : 1;
+      updateProductPicker();
+      ELEMENTS.picker.classList.add('open');
+      ELEMENTS.pickerBackdrop.classList.add('open');
+    }
+
+    function closeProductPicker() {
+      ELEMENTS.picker.classList.remove('open');
+      ELEMENTS.pickerBackdrop.classList.remove('open');
+      activeProductId = null;
+    }
+
+    function changePickerQuantity(direction) {
+      const product = getProduct(activeProductId);
+      if (!product) return;
+      const step = product.isWeighted ? 100 : 1;
+      selectionQuantity = Math.max(step, selectionQuantity + direction * step);
+      updateProductPicker();
+    }
+
+    function confirmProductSelection() {
+      const product = getProduct(activeProductId);
+      if (!product) return;
+      cart[activeProductId] = (cart[activeProductId] || 0) + selectionQuantity;
       renderCart();
-      showToast('به سبد خرید اضافه شد.');
+      closeProductPicker();
+      showToast('محصول به سبد خرید اضافه شد.');
+    }
+
+    function changeCartQuantity(productId, direction) {
+      const product = getProduct(productId);
+      if (!product) return;
+      const step = product.isWeighted ? 100 : 1;
+      const nextQuantity = (cart[productId] || 0) + direction * step;
+      if (nextQuantity <= 0) {
+        delete cart[productId];
+      } else {
+        cart[productId] = nextQuantity;
+      }
+      renderCart();
     }
 
     function openCart() {
@@ -794,7 +1046,7 @@
         { key: 'index', x: 770, align: 'right', title: 'ردیف' },
         { key: 'name', x: 690, align: 'right', title: 'نام محصول' },
         { key: 'quantity', x: 390, align: 'center', title: 'تعداد' },
-        { key: 'price', x: 235, align: 'center', title: 'قیمت واحد' },
+        { key: 'price', x: 235, align: 'center', title: 'قیمت واحد / کیلو' },
         { key: 'sum', x: 45, align: 'left', title: 'قیمت کل' }
       ];
 
@@ -811,7 +1063,7 @@
       let grandTotal = 0;
       selectedProducts.forEach((item, index) => {
         const y = tableTop + rowHeight * (index + 1) + 21;
-        const lineTotal = item.product.price * item.quantity;
+        const lineTotal = getLineTotal(item.product, item.quantity);
         grandTotal += lineTotal;
 
         if (index % 2 === 1) {
@@ -822,7 +1074,7 @@
         const values = {
           index: formatNumber(index + 1),
           name: item.product.name,
-          quantity: formatNumber(item.quantity),
+          quantity: getQuantityLabel(item.product, item.quantity),
           price: formatNumber(item.product.price),
           sum: formatNumber(lineTotal)
         };
@@ -864,21 +1116,27 @@
       const decreaseButton = event.target.closest('[data-decrease]');
 
       if (addButton) {
-        addToCart(addButton.dataset.add);
+        openProductPicker(addButton.dataset.add);
         return;
       }
 
       if (increaseButton) {
-        addToCart(increaseButton.dataset.increase);
+        changeCartQuantity(increaseButton.dataset.increase, 1);
         return;
       }
 
       if (decreaseButton) {
-        const productId = decreaseButton.dataset.decrease;
-        cart[productId] = (cart[productId] || 0) - 1;
-        if (cart[productId] <= 0) delete cart[productId];
-        renderCart();
+        changeCartQuantity(decreaseButton.dataset.decrease, -1);
       }
+    });
+
+    ELEMENTS.pickerIncrease.addEventListener('click', () => changePickerQuantity(1));
+    ELEMENTS.pickerDecrease.addEventListener('click', () => changePickerQuantity(-1));
+    ELEMENTS.pickerAdd.addEventListener('click', confirmProductSelection);
+    ELEMENTS.pickerClose.addEventListener('click', closeProductPicker);
+    ELEMENTS.pickerBackdrop.addEventListener('click', closeProductPicker);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeProductPicker();
     });
 
     document.getElementById('openCart').addEventListener('click', openCart);
