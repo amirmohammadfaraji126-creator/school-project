@@ -1040,9 +1040,12 @@
       context.fillStyle = '#ffffff';
       context.fillText(STORE_INFO.invoicePhone, canvasWidth - 28, 76);
 
+      const invoiceDateTime = new Date();
       context.textAlign = 'left';
-      context.font = 'bold 16px Tahoma';
-      context.fillText(`تاریخ: ${new Date().toLocaleDateString('fa-IR')}`, 28, 76);
+      context.font = 'bold 15px Tahoma';
+      context.fillText(`تاریخ: ${invoiceDateTime.toLocaleDateString('fa-IR')}`, 28, 43);
+      context.font = 'bold 14px Tahoma';
+      context.fillText(`ساعت: ${invoiceDateTime.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })}`, 28, 75);
 
       context.fillStyle = '#252a27';
       context.font = 'bold 25px Tahoma';
