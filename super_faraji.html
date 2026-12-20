@@ -933,6 +933,12 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         pageWasAway = true;
+        // سبد خرید با خروج مشتری پاک می‌شود تا بازگشت بعدی از صفر باشد.
+        try {
+          localStorage.removeItem('farajiMarketCart');
+        } catch {
+          // اگر ذخیره‌سازی در دسترس نبود، ادامه کار سایت متوقف نمی‌شود.
+        }
       } else if (document.visibilityState === 'visible' && pageWasAway) {
         window.location.reload();
       }
