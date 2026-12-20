@@ -928,6 +928,21 @@
     document.getElementById('shopPhone').textContent =
       STORE_INFO.phone || 'به‌زودی ثبت می‌شود';
 
+    // با بازگشت مشتری به صفحه، سایت تازه‌سازی می‌شود.
+    let pageWasAway = false;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        pageWasAway = true;
+      } else if (document.visibilityState === 'visible' && pageWasAway) {
+        window.location.reload();
+      }
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted && pageWasAway) {
+        window.location.reload();
+      }
+    });
+
     renderProducts();
     renderCart();
   </script>
