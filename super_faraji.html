@@ -520,78 +520,29 @@
       invoicePhone: ''
     };
 
-    // پنج گروه اصلی، هر گروه سه زیرگروه و هر زیرگروه سه محصول دارد.
+    // هفت بخش مستقل؛ هر بخش دقیقاً سه محصول دارد.
     const CATEGORIES = [
-      {
-        name: 'لبنیات و صبحانه',
-        subcategories: [
-          { name: 'شیر و نوشیدنی لبنی', products: [
-            ['🥛', 'شیر کم‌چرب', 42000], ['🥛', 'شیر پرچرب', 47000], ['🥤', 'دوغ', 35000]
-          ]},
-          { name: 'پنیر و کره', products: [
-            ['🧀', 'پنیر سفید', 95000], ['🧈', 'کره حیوانی', 85000], ['🧀', 'پنیر خامه‌ای', 78000]
-          ]},
-          { name: 'ماست و صبحانه', products: [
-            ['🍶', 'ماست ساده', 58000], ['🍶', 'ماست موسیر', 62000], ['🍯', 'عسل', 180000]
-          ]}
-        ]
-      },
-      {
-        name: 'نوشیدنی و خوراکی',
-        subcategories: [
-          { name: 'نوشیدنی‌ها', products: [
-            ['💧', 'آب معدنی', 10000], ['🥤', 'نوشابه', 28000], ['🧃', 'آبمیوه', 38000]
-          ]},
-          { name: 'چای و قهوه', products: [
-            ['🍵', 'چای ایرانی', 165000], ['☕', 'قهوه فوری', 95000], ['🍵', 'چای سبز', 115000]
-          ]},
-          { name: 'تنقلات شیرین', products: [
-            ['🍫', 'شکلات', 45000], ['🍪', 'بیسکویت', 25000], ['🍰', 'کیک', 32000]
-          ]}
-        ]
-      },
-      {
-        name: 'تنقلات و خوراکی‌های آماده',
-        subcategories: [
-          { name: 'تنقلات شور', products: [
-            ['🍟', 'چیپس', 35000], ['🌽', 'پفک', 18000], ['🥨', 'چوب‌شور', 22000]
-          ]},
-          { name: 'آجیل و خشکبار', products: [
-            ['🥜', 'بادام‌زمینی', 85000], ['🌻', 'تخمه آفتابگردان', 55000], ['🍇', 'کشمش', 70000]
-          ]},
-          { name: 'خوراکی‌های بسته‌بندی', products: [
-            ['🍿', 'پاپ‌کورن', 30000], ['🍫', 'ویفر', 22000], ['🍬', 'آبنبات', 15000]
-          ]}
-        ]
-      },
-      {
-        name: 'خواربار و مواد غذایی',
-        subcategories: [
-          { name: 'مواد اولیه پخت‌وپز', products: [
-            ['🍚', 'برنج', 320000], ['🍝', 'ماکارونی', 45000], ['🌾', 'آرد', 40000]
-          ]},
-          { name: 'حبوبات و کنسرو', products: [
-            ['🫘', 'عدس', 70000], ['🫘', 'لوبیا چیتی', 95000], ['🥫', 'کنسرو تن ماهی', 85000]
-          ]},
-          { name: 'چاشنی و روغن', products: [
-            ['🛢️', 'روغن مایع', 145000], ['🍅', 'رب گوجه‌فرنگی', 65000], ['🧂', 'نمک', 12000]
-          ]}
-        ]
-      },
-      {
-        name: 'بهداشتی و شوینده',
-        subcategories: [
-          { name: 'بهداشت فردی', products: [
-            ['🧼', 'صابون', 18000], ['🧴', 'شامپو', 85000], ['🪥', 'خمیردندان', 42000]
-          ]},
-          { name: 'شست‌وشو و نظافت', products: [
-            ['🧴', 'مایع ظرفشویی', 55000], ['🧺', 'پودر لباسشویی', 120000], ['🧽', 'اسکاچ', 12000]
-          ]},
-          { name: 'دستمال و لوازم مصرفی', products: [
-            ['🧻', 'دستمال کاغذی', 35000], ['🧻', 'دستمال توالت', 60000], ['🗑️', 'کیسه زباله', 22000]
-          ]}
-        ]
-      }
+      { id: '0-0', name: 'شیر و نوشیدنی لبنی', products: [
+        ['🥛', 'شیر کم‌چرب', 42000], ['🥛', 'شیر پرچرب', 47000], ['🥤', 'دوغ', 35000]
+      ]},
+      { id: '0-1', name: 'پنیر و کره', products: [
+        ['🧀', 'پنیر سفید', 95000], ['🧈', 'کره حیوانی', 85000], ['🧀', 'پنیر خامه‌ای', 78000]
+      ]},
+      { id: '0-2', name: 'ماست و صبحانه', products: [
+        ['🍶', 'ماست ساده', 58000], ['🍶', 'ماست موسیر', 62000], ['🍯', 'عسل', 180000]
+      ]},
+      { id: '1-0', name: 'نوشیدنی‌ها', products: [
+        ['💧', 'آب معدنی', 10000], ['🥤', 'نوشابه', 28000], ['🧃', 'آبمیوه', 38000]
+      ]},
+      { id: '1-1', name: 'چای و قهوه', products: [
+        ['🍵', 'چای ایرانی', 165000], ['☕', 'قهوه فوری', 95000], ['🍵', 'چای سبز', 115000]
+      ]},
+      { id: '2-0', name: 'تنقلات شور', products: [
+        ['🍟', 'چیپس', 35000], ['🌽', 'پفک', 18000], ['🥨', 'چوب‌شور', 22000]
+      ]},
+      { id: '2-1', name: 'آجیل و خشکبار', products: [
+        ['🥜', 'بادام‌زمینی', 85000], ['🌻', 'تخمه آفتابگردان', 55000], ['🍇', 'کشمش', 70000]
+      ]}
     ];
 
     const ELEMENTS = {
@@ -612,17 +563,15 @@
     const productList = [];
     const cart = loadCart();
 
-    CATEGORIES.forEach((category, categoryIndex) => {
-      category.subcategories.forEach((subcategory, subcategoryIndex) => {
-        subcategory.products.forEach((product, productIndex) => {
-          productList.push({
-            id: `${categoryIndex}-${subcategoryIndex}-${productIndex}`,
-            category: category.name,
-            subcategory: subcategory.name,
-            icon: product[0],
-            name: product[1],
-            price: product[2]
-          });
+    CATEGORIES.forEach(category => {
+      category.products.forEach((product, productIndex) => {
+        productList.push({
+          id: `${category.id}-${productIndex}`,
+          category: category.name,
+          subcategory: category.name,
+          icon: product[0],
+          name: product[1],
+          price: product[2]
         });
       });
     });
@@ -651,47 +600,35 @@
       const query = ELEMENTS.search.value.trim().toLocaleLowerCase('fa');
       let sectionHtml = '';
 
-      CATEGORIES.forEach((category, categoryIndex) => {
-        let subcategoryHtml = '';
+      CATEGORIES.forEach(category => {
+        const matchingProducts = category.products
+          .map((item, productIndex) => ({
+            item,
+            id: `${category.id}-${productIndex}`
+          }))
+          .filter(({ item }) => !query || item[1].toLocaleLowerCase('fa').includes(query));
 
-        category.subcategories.forEach((subcategory, subcategoryIndex) => {
-          const matchingProducts = subcategory.products
-            .map((item, productIndex) => ({
-              item,
-              id: `${categoryIndex}-${subcategoryIndex}-${productIndex}`
-            }))
-            .filter(({ item }) => !query || item[1].toLocaleLowerCase('fa').includes(query));
+        if (!matchingProducts.length) return;
 
-          if (!matchingProducts.length) return;
-
-          subcategoryHtml += `
-            <div class="subcategory">
-              <h3 class="subcategory-title">${subcategory.name}</h3>
-              <div class="product-grid">
-                ${matchingProducts.map(({ item, id }) => `
-                  <article class="product-card">
-                    <div class="product-icon" aria-hidden="true">${item[0]}</div>
-                    <div class="product-info">
-                      <h3>${item[1]}</h3>
-                      <div class="product-price">${formatPrice(item[2])}</div>
-                    </div>
-                    <button class="add-button" type="button" data-add="${id}" aria-label="افزودن ${item[1]}">+</button>
-                  </article>
-                `).join('')}
-              </div>
-            </div>`;
-        });
-
-        if (subcategoryHtml) {
-          sectionHtml += `
-            <section class="category-section">
-              <div class="section-heading">
-                <h2 class="section-title">${category.name}</h2>
-                <span class="section-count">گروه ${formatNumber(categoryIndex + 1)} از ۵</span>
-              </div>
-              ${subcategoryHtml}
-            </section>`;
-        }
+        sectionHtml += `
+          <section class="category-section">
+            <div class="section-heading">
+              <h2 class="section-title">${category.name}</h2>
+              <span class="section-count">۳ محصول</span>
+            </div>
+            <div class="product-grid">
+              ${matchingProducts.map(({ item, id }) => `
+                <article class="product-card">
+                  <div class="product-icon" aria-hidden="true">${item[0]}</div>
+                  <div class="product-info">
+                    <h3>${item[1]}</h3>
+                    <div class="product-price">${formatPrice(item[2])}</div>
+                  </div>
+                  <button class="add-button" type="button" data-add="${id}" aria-label="افزودن ${item[1]}">+</button>
+                </article>
+              `).join('')}
+            </div>
+          </section>`;
       });
 
       ELEMENTS.sections.innerHTML = sectionHtml || '<div class="empty-state">محصولی با این نام پیدا نشد.</div>';
