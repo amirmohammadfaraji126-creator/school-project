@@ -276,6 +276,17 @@
     }
     footer h3 { color: white; font-size: 16px; margin-bottom: 9px; }
     footer p, footer .footer-line { color: #c4d1c8; font-size: 13px; margin: 4px 0; }
+    .support-copy-button {
+      margin-top: 9px;
+      padding: 7px 13px;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 8px;
+      color: white;
+      background: rgba(255,255,255,.12);
+      font-size: 12px;
+    }
+    .support-copy-button:hover { background: rgba(255,255,255,.22); }
+    .support-email { direction: ltr; unicode-bidi: isolate; display: inline-block; }
     .footer-bottom {
       max-width: 1180px;
       margin: 25px auto 0;
@@ -494,8 +505,10 @@
         <div class="footer-line">تلفن: <span id="shopPhone">به‌زودی ثبت می‌شود</span></div>
       </div>
       <div>
-        <h3>پشتیبانی</h3>
-        <p>برای آگاهی از موجودی و قیمت روز محصولات با فروشگاه تماس بگیرید.</p>
+        <h3>پشتیبانی سایت</h3>
+        <p>اگر هنگام استفاده از سایت با مشکلی روبه‌رو شدید، از راه ایمیل زیر به ما پیام دهید:</p>
+        <p class="support-email">amirmohammadfaraji126@gmail.com</p>
+        <button class="support-copy-button" id="copySupportEmail" type="button">کپی نشانی ایمیل</button>
       </div>
     </div>
     <div class="footer-bottom">تمامی حقوق این وب‌سایت محفوظ است.</div>
@@ -867,6 +880,23 @@
     document.getElementById('openCart').addEventListener('click', openCart);
     document.getElementById('closeCart').addEventListener('click', closeCart);
     document.getElementById('checkoutButton').addEventListener('click', createInvoice);
+    document.getElementById('copySupportEmail').addEventListener('click', async () => {
+      const email = 'amirmohammadfaraji126@gmail.com';
+      try {
+        await navigator.clipboard.writeText(email);
+        showToast('نشانی ایمیل کپی شد.');
+      } catch {
+        const helper = document.createElement('textarea');
+        helper.value = email;
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        const copied = document.execCommand('copy');
+        helper.remove();
+        showToast(copied ? 'نشانی ایمیل کپی شد.' : 'کپی ایمیل انجام نشد.');
+      }
+    });
     ELEMENTS.search.addEventListener('input', renderProducts);
     ELEMENTS.modal.addEventListener('click', event => {
       if (event.target === ELEMENTS.modal || event.target.closest('.modal-close')) closeModal();
