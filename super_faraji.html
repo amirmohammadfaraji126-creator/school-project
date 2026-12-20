@@ -398,15 +398,19 @@
     .invoice-image { width: 100%; border: 1px solid var(--line); border-radius: 9px; }
     .invoice-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; flex-wrap: wrap; }
     .invoice-actions p { flex: 1; color: var(--muted); font-size: 12px; }
-    .download-link {
+    .download-link, .copy-phone-button {
       display: inline-block;
       padding: 9px 17px;
+      border: 0;
       border-radius: 8px;
       color: white;
       background: var(--green);
       text-decoration: none;
       font-size: 13px;
+      white-space: nowrap;
     }
+    .copy-phone-button:hover, .download-link:hover { background: var(--green-dark); }
+    .invoice-phone { direction: ltr; unicode-bidi: isolate; color: var(--green); font-weight: bold; font-size: 13px; }
     #toast {
       position: fixed;
       z-index: 90;
@@ -516,8 +520,8 @@
     // اطلاعات فروشگاه را در این بخش وارد کنید.
     const STORE_INFO = {
       address: '',
-      phone: '',
-      invoicePhone: ''
+      phone: '02133720432',
+      invoicePhone: '09123727331'
     };
 
     // هفت بخش مستقل؛ هر بخش دقیقاً سه محصول دارد.
@@ -697,16 +701,33 @@
     }
 
     function openInvoiceModal(invoiceImage) {
-      const phoneText = STORE_INFO.invoicePhone || 'شماره فروشگاه ثبت نشده است';
       ELEMENTS.modalContent.innerHTML = `
         <button class="modal-close" type="button" aria-label="بستن">×</button>
         <h2 style="font-size:18px;margin:2px 0 14px">فاکتور خرید</h2>
         <img class="invoice-image" src="${invoiceImage}" alt="فاکتور خرید">
         <div class="invoice-actions">
-          <p>برای ارسال فاکتور، تصویر را دریافت کنید. ${phoneText}</p>
+          <p>لطفا عکس فاکتور را به شماره <span class="invoice-phone">09123727331</span> بفرستید.</p>
+          <button class="copy-phone-button" id="copyInvoicePhone" type="button">کپی شماره</button>
           <a class="download-link" href="${invoiceImage}" download="factor-faraji-market.png">دریافت فاکتور</a>
         </div>`;
       ELEMENTS.modal.classList.add('open');
+      document.getElementById('copyInvoicePhone').addEventListener('click', async () => {
+        const phone = '09123727331';
+        try {
+          await navigator.clipboard.writeText(phone);
+          showToast('شماره کپی شد.');
+        } catch {
+          const helper = document.createElement('textarea');
+          helper.value = phone;
+          helper.style.position = 'fixed';
+          helper.style.opacity = '0';
+          document.body.appendChild(helper);
+          helper.select();
+          const copied = document.execCommand('copy');
+          helper.remove();
+          showToast(copied ? 'شماره کپی شد.' : 'کپی شماره انجام نشد.');
+        }
+      });
     }
 
     function createInvoice() {
