@@ -363,6 +363,12 @@
       font-size: 17px;
     }
     .quantity button:hover { background: var(--green-soft); }
+    .quantity button[data-increase], .quantity button[data-decrease] {
+      width: auto;
+      min-width: 28px;
+      padding: 0 6px;
+      font-size: 11px;
+    }
     .quantity span { min-width: 18px; text-align: center; font-size: 13px; }
     .cart-footer { padding: 17px 19px; border-top: 1px solid var(--line); }
     .total-row { display: flex; justify-content: space-between; margin-bottom: 13px; font-weight: bold; }
@@ -756,7 +762,6 @@
     const formatNumber = value => Number(value).toLocaleString('fa-IR');
     const formatPrice = value => `${formatNumber(value)} تومان`;
     const productList = [];
-    const cart = loadCart();
 
     CATEGORIES.forEach(category => {
       category.products.forEach((product, productIndex) => {
@@ -771,6 +776,8 @@
         });
       });
     });
+
+    const cart = loadCart();
 
     function loadCart() {
       try {
@@ -1046,7 +1053,7 @@
         { key: 'index', x: 770, align: 'right', title: 'ردیف' },
         { key: 'name', x: 690, align: 'right', title: 'نام محصول' },
         { key: 'quantity', x: 390, align: 'center', title: 'تعداد' },
-        { key: 'price', x: 235, align: 'center', title: 'قیمت واحد / کیلو' },
+        { key: 'price', x: 235, align: 'center', title: 'قیمت واحد' },
         { key: 'sum', x: 45, align: 'left', title: 'قیمت کل' }
       ];
 
@@ -1075,7 +1082,9 @@
           index: formatNumber(index + 1),
           name: item.product.name,
           quantity: getQuantityLabel(item.product, item.quantity),
-          price: formatNumber(item.product.price),
+          price: item.product.isWeighted
+            ? `${formatNumber(item.product.price)} / کیلو`
+            : `${formatNumber(item.product.price)} / عدد`,
           sum: formatNumber(lineTotal)
         };
 
