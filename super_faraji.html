@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#263b32">
+  <title>سوپر مارکت فرجی | خرید روزانه</title>
+  <style>
+    :root {
+      --green: #29483b;
+      --green-dark: #1d352b;
+      --green-soft: #edf3ef;
+      --orange: #e5a34b;
+      --text: #252a27;
+      --muted: #737b76;
+      --line: #e7ebe8;
+      --surface: #ffffff;
+      --page: #f7f8f6;
+      --danger: #b94b45;
+      --shadow: 0 8px 26px rgba(27, 49, 38, .07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background: var(--page);
+      line-height: 1.8;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+
+    .top-note {
+      background: var(--green-dark);
+      color: #e8eee9;
+      text-align: center;
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,.97);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner {
+      max-width: 1180px;
+      min-height: 76px;
+      margin: auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: max-content;
+      color: var(--green);
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      color: white;
+      background: var(--green);
+      font-size: 22px;
+    }
+    .search-wrap { flex: 1; position: relative; max-width: 560px; }
+    .search-wrap input {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8faf8;
+      padding: 0 42px 0 14px;
+      outline: none;
+      transition: .2s;
+    }
+    .search-wrap input:focus {
+      border-color: #9ab4a4;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(41,72,59,.08);
+    }
+    .search-icon {
+      position: absolute;
+      right: 14px;
+      top: 9px;
+      color: var(--muted);
+      font-size: 18px;
+    }
+    .header-actions { margin-right: auto; }
+    .cart-open {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 15px;
+      color: white;
+      background: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: bold;
+    }
+    .cart-open:hover, .primary-button:hover { background: var(--green-dark); }
+    #cartCount {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      color: var(--green);
+      background: white;
+      font-size: 12px;
+    }
+
+    main { max-width: 1180px; margin: 26px auto 70px; padding: 0 20px; }
+    .hero {
+      min-height: 190px;
+      padding: 30px 34px;
+      margin-bottom: 34px;
+      border-radius: 18px;
+      color: white;
+      background: linear-gradient(110deg, rgba(29,53,43,.96), rgba(54,91,70,.88)),
+                  radial-gradient(circle at 15% 30%, #78947d, #29483b);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+    .hero::after {
+      content: "سبد خرید";
+      position: absolute;
+      left: 28px;
+      bottom: -34px;
+      color: rgba(255,255,255,.07);
+      font-size: 88px;
+      font-weight: bold;
+      transform: rotate(-8deg);
+      pointer-events: none;
+    }
+    .hero-copy { position: relative; z-index: 1; }
+    .hero-kicker { color: #f1c47f; font-size: 13px; margin-bottom: 7px; }
+    .hero h1 { font-size: clamp(23px, 4vw, 34px); margin-bottom: 7px; }
+    .hero p { color: #e2ebe4; font-size: 14px; }
+    .hero-tag {
+      position: relative;
+      z-index: 1;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 12px;
+      padding: 12px 17px;
+      color: white;
+      background: rgba(255,255,255,.1);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .category-section { margin: 0 0 35px; }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+    }
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 25px;
+      border-radius: 5px;
+      background: var(--orange);
+    }
+    .section-count { color: var(--muted); font-size: 12px; }
+    .subcategory { margin: 18px 0 22px; }
+    .subcategory-title {
+      font-size: 14px;
+      color: var(--green);
+      margin: 0 0 11px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .subcategory-title::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: var(--line);
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+    }
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      transition: transform .18s, box-shadow .18s, border-color .18s;
+    }
+    .product-card:hover {
+      transform: translateY(-2px);
+      border-color: #d3ded6;
+      box-shadow: var(--shadow);
+    }
+    .product-icon {
+      width: 62px;
+      height: 62px;
+      flex: 0 0 62px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--green-soft);
+      font-size: 31px;
+    }
+    .product-info { min-width: 0; flex: 1; }
+    .product-info h3 {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 4px;
+      overflow-wrap: anywhere;
+    }
+    .product-price { color: var(--green); font-size: 13px; font-weight: bold; }
+    .product-unit { color: var(--muted); font-size: 11px; font-weight: normal; }
+    .add-button {
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      border: 1px solid #dce7df;
+      border-radius: 9px;
+      color: var(--green);
+      background: white;
+      font-size: 22px;
+      line-height: 1;
+    }
+    .add-button:hover { color: white; background: var(--green); border-color: var(--green); }
+    .empty-state {
+      padding: 48px 16px;
+      text-align: center;
+      border: 1px dashed #cfd8d1;
+      border-radius: 14px;
+      color: var(--muted);
+      background: white;
+    }
+
+    footer {
+      color: #e7eee9;
+      background: var(--green-dark);
+      padding: 34px 20px 28px;
+    }
+    .footer-inner {
+      max-width: 1180px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 28px;
+    }
+    footer h3 { color: white; font-size: 16px; margin-bottom: 9px; }
+    footer p, footer .footer-line { color: #c4d1c8; font-size: 13px; margin: 4px 0; }
+    .footer-bottom {
+      max-width: 1180px;
+      margin: 25px auto 0;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255,255,255,.14);
+      color: #aebeb3;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    #cartPanel {
+      position: fixed;
+      z-index: 50;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: min(420px, 100%);
+      background: white;
+      box-shadow: 8px 0 30px rgba(0,0,0,.18);
+      transform: translateX(-105%);
+      transition: transform .28s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    #cartPanel.open { transform: translateX(0); }
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 17px 19px;
+      color: white;
+      background: var(--green);
+    }
+    .cart-header h2 { font-size: 17px; }
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 8px;
+      color: inherit;
+      background: rgba(255,255,255,.13);
+      font-size: 19px;
+    }
+    #cartItems { flex: 1; overflow: auto; padding: 8px 18px; }
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .cart-item-icon {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--green-soft);
+      font-size: 24px;
+    }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-info b { display: block; font-size: 13px; }
+    .cart-item-info small { color: var(--muted); font-size: 11px; }
+    .quantity { display: flex; align-items: center; gap: 7px; }
+    .quantity button {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      color: var(--green);
+      background: white;
+      font-size: 17px;
+    }
+    .quantity button:hover { background: var(--green-soft); }
+    .quantity span { min-width: 18px; text-align: center; font-size: 13px; }
+    .cart-footer { padding: 17px 19px; border-top: 1px solid var(--line); }
+    .total-row { display: flex; justify-content: space-between; margin-bottom: 13px; font-weight: bold; }
+    .primary-button {
+      width: 100%;
+      border: 0;
+      border-radius: 9px;
+      padding: 12px 16px;
+      color: white;
+      background: var(--green);
+      font-weight: bold;
+    }
+
+    #modal {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+      background: rgba(17,29,22,.55);
+    }
+    #modal.open { display: flex; }
+    .modal-box {
+      width: min(520px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      position: relative;
+      padding: 23px;
+      border-radius: 15px;
+      background: white;
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      left: 13px;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 8px;
+      color: var(--muted);
+      background: #f1f3f1;
+      font-size: 19px;
+    }
+    .invoice-image { width: 100%; border: 1px solid var(--line); border-radius: 9px; }
+    .invoice-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; flex-wrap: wrap; }
+    .invoice-actions p { flex: 1; color: var(--muted); font-size: 12px; }
+    .download-link {
+      display: inline-block;
+      padding: 9px 17px;
+      border-radius: 8px;
+      color: white;
+      background: var(--green);
+      text-decoration: none;
+      font-size: 13px;
+    }
+    #toast {
+      position: fixed;
+      z-index: 90;
+      bottom: 22px;
+      right: 50%;
+      transform: translate(50%, 15px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 9px 17px;
+      border-radius: 9px;
+      color: white;
+      background: #263b32;
+      font-size: 13px;
+      transition: .22s;
+    }
+    #toast.show { opacity: 1; transform: translate(50%, 0); }
+
+    @media (max-width: 760px) {
+      .header-inner { flex-wrap: wrap; gap: 11px; padding: 11px 14px; }
+      .brand { font-size: 17px; }
+      .brand-mark { width: 37px; height: 37px; }
+      .search-wrap { order: 3; flex-basis: 100%; max-width: none; }
+      .header-actions { margin-right: auto; }
+      main { padding: 0 14px; margin-top: 17px; }
+      .hero { min-height: 165px; padding: 24px 20px; }
+      .hero-tag { display: none; }
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .product-card { padding: 10px; gap: 9px; }
+      .product-icon { width: 48px; height: 48px; flex-basis: 48px; font-size: 25px; }
+      .product-info h3 { font-size: 12px; }
+      .product-price { font-size: 11px; }
+      .add-button { width: 30px; height: 30px; flex-basis: 30px; }
+      .footer-inner { grid-template-columns: 1fr; gap: 18px; }
+    }
+    @media (max-width: 380px) {
+      .product-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-note">تازه، باکیفیت و با قیمت مناسب؛ خرید روزانه‌تان را آسان‌تر کنید.</div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand"><span class="brand-mark">ف</span><span>سوپر مارکت فرجی</span></div>
+      <label class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="search" placeholder="نام محصول را جست‌وجو کنید..." autocomplete="off">
+      </label>
+      <div class="header-actions">
+        <button class="cart-open" id="openCart" type="button">
+          <span>سبد خرید</span><span id="cartCount">۰</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="hero-kicker">به فروشگاه ما خوش آمدید</div>
+        <h1>خرید راحت، درست مثل خرید محلی</h1>
+        <p>محصولات مورد نیازتان را پیدا کنید و به سبد خرید اضافه کنید.</p>
+      </div>
+      <div class="hero-tag">همراه خریدهای هر روز شما</div>
+    </section>
+    <div id="productSections"></div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <h3>سوپر مارکت فرجی</h3>
+        <p>تلاش می‌کنیم خرید روزانه را ساده و دلپذیر کنیم.</p>
+      </div>
+      <div>
+        <h3>اطلاعات فروشگاه</h3>
+        <div class="footer-line">نشانی: <span id="shopAddress">برای ثبت نشانی با فروشگاه تماس بگیرید.</span></div>
+        <div class="footer-line">تلفن: <span id="shopPhone">به‌زودی ثبت می‌شود</span></div>
+      </div>
+      <div>
+        <h3>پشتیبانی</h3>
+        <p>برای آگاهی از موجودی و قیمت روز محصولات با فروشگاه تماس بگیرید.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">تمامی حقوق این وب‌سایت محفوظ است.</div>
+  </footer>
+
+  <aside id="cartPanel" aria-label="سبد خرید">
+    <div class="cart-header">
+      <h2>سبد خرید شما</h2>
+      <button class="icon-button" id="closeCart" type="button" aria-label="بستن">×</button>
+    </div>
+    <div id="cartItems"></div>
+    <div class="cart-footer">
+      <div class="total-row"><span>مجموع پرداخت</span><span id="cartTotal">۰ تومان</span></div>
+      <button class="primary-button" id="checkoutButton" type="button">آماده‌سازی فاکتور</button>
+    </div>
+  </aside>
+
+  <div id="modal" role="dialog" aria-modal="true">
+    <div class="modal-box" id="modalContent"></div>
+  </div>
+  <div id="toast" role="status"></div>
+
+  <script>
+    // اطلاعات فروشگاه را در این بخش وارد کنید.
+    const STORE_INFO = {
+      address: '',
+      phone: '',
+      invoicePhone: ''
+    };
+
+    // پنج گروه اصلی، هر گروه سه زیرگروه و هر زیرگروه سه محصول دارد.
+    const CATEGORIES = [
+      {
+        name: 'لبنیات و صبحانه',
+        subcategories: [
+          { name: 'شیر و نوشیدنی لبنی', products: [
+            ['🥛', 'شیر کم‌چرب', 42000], ['🥛', 'شیر پرچرب', 47000], ['🥤', 'دوغ', 35000]
+          ]},
+          { name: 'پنیر و کره', products: [
+            ['🧀', 'پنیر سفید', 95000], ['🧈', 'کره حیوانی', 85000], ['🧀', 'پنیر خامه‌ای', 78000]
+          ]},
+          { name: 'ماست و صبحانه', products: [
+            ['🍶', 'ماست ساده', 58000], ['🍶', 'ماست موسیر', 62000], ['🍯', 'عسل', 180000]
+          ]}
+        ]
+      },
+      {
+        name: 'نوشیدنی و خوراکی',
+        subcategories: [
+          { name: 'نوشیدنی‌ها', products: [
+            ['💧', 'آب معدنی', 10000], ['🥤', 'نوشابه', 28000], ['🧃', 'آبمیوه', 38000]
+          ]},
+          { name: 'چای و قهوه', products: [
+            ['🍵', 'چای ایرانی', 165000], ['☕', 'قهوه فوری', 95000], ['🍵', 'چای سبز', 115000]
+          ]},
+          { name: 'تنقلات شیرین', products: [
+            ['🍫', 'شکلات', 45000], ['🍪', 'بیسکویت', 25000], ['🍰', 'کیک', 32000]
+          ]}
+        ]
+      },
+      {
+        name: 'تنقلات و خوراکی‌های آماده',
+        subcategories: [
+          { name: 'تنقلات شور', products: [
+            ['🍟', 'چیپس', 35000], ['🌽', 'پفک', 18000], ['🥨', 'چوب‌شور', 22000]
+          ]},
+          { name: 'آجیل و خشکبار', products: [
+            ['🥜', 'بادام‌زمینی', 85000], ['🌻', 'تخمه آفتابگردان', 55000], ['🍇', 'کشمش', 70000]
+          ]},
+          { name: 'خوراکی‌های بسته‌بندی', products: [
+            ['🍿', 'پاپ‌کورن', 30000], ['🍫', 'ویفر', 22000], ['🍬', 'آبنبات', 15000]
+          ]}
+        ]
+      },
+      {
+        name: 'خواربار و مواد غذایی',
+        subcategories: [
+          { name: 'مواد اولیه پخت‌وپز', products: [
+            ['🍚', 'برنج', 320000], ['🍝', 'ماکارونی', 45000], ['🌾', 'آرد', 40000]
+          ]},
+          { name: 'حبوبات و کنسرو', products: [
+            ['🫘', 'عدس', 70000], ['🫘', 'لوبیا چیتی', 95000], ['🥫', 'کنسرو تن ماهی', 85000]
+          ]},
+          { name: 'چاشنی و روغن', products: [
+            ['🛢️', 'روغن مایع', 145000], ['🍅', 'رب گوجه‌فرنگی', 65000], ['🧂', 'نمک', 12000]
+          ]}
+        ]
+      },
+      {
+        name: 'بهداشتی و شوینده',
+        subcategories: [
+          { name: 'بهداشت فردی', products: [
+            ['🧼', 'صابون', 18000], ['🧴', 'شامپو', 85000], ['🪥', 'خمیردندان', 42000]
+          ]},
+          { name: 'شست‌وشو و نظافت', products: [
+            ['🧴', 'مایع ظرفشویی', 55000], ['🧺', 'پودر لباسشویی', 120000], ['🧽', 'اسکاچ', 12000]
+          ]},
+          { name: 'دستمال و لوازم مصرفی', products: [
+            ['🧻', 'دستمال کاغذی', 35000], ['🧻', 'دستمال توالت', 60000], ['🗑️', 'کیسه زباله', 22000]
+          ]}
+        ]
+      }
+    ];
+
+    const ELEMENTS = {
+      sections: document.getElementById('productSections'),
+      search: document.getElementById('searchInput'),
+      cartPanel: document.getElementById('cartPanel'),
+      cartItems: document.getElementById('cartItems'),
+      cartCount: document.getElementById('cartCount'),
+      cartTotal: document.getElementById('cartTotal'),
+      checkout: document.getElementById('checkoutButton'),
+      modal: document.getElementById('modal'),
+      modalContent: document.getElementById('modalContent'),
+      toast: document.getElementById('toast')
+    };
+
+    const formatNumber = value => Number(value).toLocaleString('fa-IR');
+    const formatPrice = value => `${formatNumber(value)} تومان`;
+    const productList = [];
+    const cart = loadCart();
+
+    CATEGORIES.forEach((category, categoryIndex) => {
+      category.subcategories.forEach((subcategory, subcategoryIndex) => {
+        subcategory.products.forEach((product, productIndex) => {
+          productList.push({
+            id: `${categoryIndex}-${subcategoryIndex}-${productIndex}`,
+            category: category.name,
+            subcategory: subcategory.name,
+            icon: product[0],
+            name: product[1],
+            price: product[2]
+          });
+        });
+      });
+    });
+
+    function loadCart() {
+      try {
+        return JSON.parse(localStorage.getItem('farajiMarketCart') || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCart() {
+      try {
+        localStorage.setItem('farajiMarketCart', JSON.stringify(cart));
+      } catch {
+        // اگر ذخیره‌سازی مرورگر در دسترس نبود، خرید در همین صفحه ادامه پیدا می‌کند.
+      }
+    }
+
+    function getProduct(productId) {
+      return productList.find(product => product.id === productId);
+    }
+
+    function renderProducts() {
+      const query = ELEMENTS.search.value.trim().toLocaleLowerCase('fa');
+      let sectionHtml = '';
+
+      CATEGORIES.forEach((category, categoryIndex) => {
+        let subcategoryHtml = '';
+
+        category.subcategories.forEach((subcategory, subcategoryIndex) => {
+          const matchingProducts = subcategory.products
+            .map((item, productIndex) => ({
+              item,
+              id: `${categoryIndex}-${subcategoryIndex}-${productIndex}`
+            }))
+            .filter(({ item }) => !query || item[1].toLocaleLowerCase('fa').includes(query));
+
+          if (!matchingProducts.length) return;
+
+          subcategoryHtml += `
+            <div class="subcategory">
+              <h3 class="subcategory-title">${subcategory.name}</h3>
+              <div class="product-grid">
+                ${matchingProducts.map(({ item, id }) => `
+                  <article class="product-card">
+                    <div class="product-icon" aria-hidden="true">${item[0]}</div>
+                    <div class="product-info">
+                      <h3>${item[1]}</h3>
+                      <div class="product-price">${formatPrice(item[2])}</div>
+                    </div>
+                    <button class="add-button" type="button" data-add="${id}" aria-label="افزودن ${item[1]}">+</button>
+                  </article>
+                `).join('')}
+              </div>
+            </div>`;
+        });
+
+        if (subcategoryHtml) {
+          sectionHtml += `
+            <section class="category-section">
+              <div class="section-heading">
+                <h2 class="section-title">${category.name}</h2>
+                <span class="section-count">گروه ${formatNumber(categoryIndex + 1)} از ۵</span>
+              </div>
+              ${subcategoryHtml}
+            </section>`;
+        }
+      });
+
+      ELEMENTS.sections.innerHTML = sectionHtml || '<div class="empty-state">محصولی با این نام پیدا نشد.</div>';
+    }
+
+    function renderCart() {
+      const selectedIds = Object.keys(cart).filter(id => cart[id] > 0);
+      let totalPrice = 0;
+      let totalCount = 0;
+
+      if (!selectedIds.length) {
+        ELEMENTS.cartItems.innerHTML = '<div class="empty-state" style="margin-top:18px">سبد خرید شما هنوز خالی است.</div>';
+      } else {
+        ELEMENTS.cartItems.innerHTML = selectedIds.map(productId => {
+          const product = getProduct(productId);
+          if (!product) return '';
+          const quantity = cart[productId];
+          totalPrice += product.price * quantity;
+          totalCount += quantity;
+
+          return `
+            <div class="cart-item">
+              <div class="cart-item-icon">${product.icon}</div>
+              <div class="cart-item-info">
+                <b>${product.name}</b>
+                <small>${formatPrice(product.price)}</small>
+              </div>
+              <div class="quantity">
+                <button type="button" data-increase="${productId}" aria-label="افزایش">+</button>
+                <span>${formatNumber(quantity)}</span>
+                <button type="button" data-decrease="${productId}" aria-label="کاهش">−</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      ELEMENTS.cartCount.textContent = formatNumber(totalCount);
+      ELEMENTS.cartTotal.textContent = formatPrice(totalPrice);
+      ELEMENTS.checkout.style.display = selectedIds.length ? 'block' : 'none';
+      saveCart();
+    }
+
+    function showToast(message) {
+      ELEMENTS.toast.textContent = message;
+      ELEMENTS.toast.classList.add('show');
+      clearTimeout(showToast.timeout);
+      showToast.timeout = setTimeout(() => ELEMENTS.toast.classList.remove('show'), 1600);
+    }
+
+    function addToCart(productId) {
+      cart[productId] = (cart[productId] || 0) + 1;
+      renderCart();
+      showToast('به سبد خرید اضافه شد.');
+    }
+
+    function openCart() {
+      ELEMENTS.cartPanel.classList.add('open');
+    }
+
+    function closeCart() {
+      ELEMENTS.cartPanel.classList.remove('open');
+    }
+
+    function closeModal() {
+      ELEMENTS.modal.classList.remove('open');
+    }
+
+    function openInvoiceModal(invoiceImage) {
+      const phoneText = STORE_INFO.invoicePhone || 'شماره فروشگاه ثبت نشده است';
+      ELEMENTS.modalContent.innerHTML = `
+        <button class="modal-close" type="button" aria-label="بستن">×</button>
+        <h2 style="font-size:18px;margin:2px 0 14px">فاکتور خرید</h2>
+        <img class="invoice-image" src="${invoiceImage}" alt="فاکتور خرید">
+        <div class="invoice-actions">
+          <p>برای ارسال فاکتور، تصویر را دریافت کنید. ${phoneText}</p>
+          <a class="download-link" href="${invoiceImage}" download="factor-faraji-market.png">دریافت فاکتور</a>
+        </div>`;
+      ELEMENTS.modal.classList.add('open');
+    }
+
+    function createInvoice() {
+      const selectedProducts = Object.keys(cart)
+        .filter(productId => cart[productId] > 0)
+        .map(productId => ({ product: getProduct(productId), quantity: cart[productId] }))
+        .filter(item => item.product);
+
+      if (!selectedProducts.length) return;
+
+      const canvas = document.createElement('canvas');
+      const rowHeight = 48;
+      const canvasWidth = 820;
+      const headerHeight = 220;
+      canvas.width = canvasWidth;
+      canvas.height = headerHeight + (selectedProducts.length + 2) * rowHeight + 35;
+
+      const context = canvas.getContext('2d');
+      context.direction = 'rtl';
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+
+      context.fillStyle = '#29483b';
+      context.fillRect(0, 0, canvas.width, 112);
+      context.fillStyle = '#ffffff';
+      context.textAlign = 'center';
+      context.font = 'bold 34px Tahoma';
+      context.fillText('سوپر مارکت فرجی', canvasWidth / 2, 68);
+
+      context.fillStyle = '#252a27';
+      context.font = 'bold 25px Tahoma';
+      context.fillText('فاکتور خرید', canvasWidth / 2, 158);
+      context.textAlign = 'right';
+      context.font = '16px Tahoma';
+      context.fillStyle = '#737b76';
+      context.fillText(`تاریخ: ${new Date().toLocaleDateString('fa-IR')}`, canvasWidth - 35, 195);
+
+      const columns = [
+        { key: 'index', x: 770, align: 'right', title: 'ردیف' },
+        { key: 'name', x: 690, align: 'right', title: 'نام محصول' },
+        { key: 'quantity', x: 390, align: 'center', title: 'تعداد' },
+        { key: 'price', x: 235, align: 'center', title: 'قیمت واحد' },
+        { key: 'sum', x: 45, align: 'left', title: 'قیمت کل' }
+      ];
+
+      const tableTop = headerHeight;
+      context.fillStyle = '#edf3ef';
+      context.fillRect(20, tableTop - 8, canvasWidth - 40, rowHeight);
+      context.fillStyle = '#29483b';
+      context.font = 'bold 16px Tahoma';
+      columns.forEach(column => {
+        context.textAlign = column.align;
+        context.fillText(column.title, column.x, tableTop + 21);
+      });
+
+      let grandTotal = 0;
+      selectedProducts.forEach((item, index) => {
+        const y = tableTop + rowHeight * (index + 1) + 21;
+        const lineTotal = item.product.price * item.quantity;
+        grandTotal += lineTotal;
+
+        if (index % 2 === 1) {
+          context.fillStyle = '#fafbf9';
+          context.fillRect(20, y - 30, canvasWidth - 40, rowHeight);
+        }
+
+        const values = {
+          index: formatNumber(index + 1),
+          name: item.product.name,
+          quantity: formatNumber(item.quantity),
+          price: formatNumber(item.product.price),
+          sum: formatNumber(lineTotal)
+        };
+
+        context.fillStyle = '#252a27';
+        context.font = '15px Tahoma';
+        columns.forEach(column => {
+          context.textAlign = column.align;
+          context.fillText(values[column.key], column.x, y, column.key === 'name' ? 270 : 170);
+        });
+        context.strokeStyle = '#e7ebe8';
+        context.beginPath();
+        context.moveTo(20, y + 16);
+        context.lineTo(canvasWidth - 20, y + 16);
+        context.stroke();
+      });
+
+      const totalY = tableTop + rowHeight * (selectedProducts.length + 1) + 21;
+      context.fillStyle = '#29483b';
+      context.fillRect(20, totalY - 30, canvasWidth - 40, rowHeight + 4);
+      context.fillStyle = '#ffffff';
+      context.font = 'bold 19px Tahoma';
+      context.textAlign = 'right';
+      context.fillText('مبلغ نهایی', 770, totalY + 1);
+      context.textAlign = 'left';
+      context.fillText(`${formatNumber(grandTotal)} تومان`, 45, totalY + 1);
+
+      openInvoiceModal(canvas.toDataURL('image/png'));
+    }
+
+    document.addEventListener('click', event => {
+      const addButton = event.target.closest('[data-add]');
+      const increaseButton = event.target.closest('[data-increase]');
+      const decreaseButton = event.target.closest('[data-decrease]');
+
+      if (addButton) {
+        addToCart(addButton.dataset.add);
+        return;
+      }
+
+      if (increaseButton) {
+        addToCart(increaseButton.dataset.increase);
+        return;
+      }
+
+      if (decreaseButton) {
+        const productId = decreaseButton.dataset.decrease;
+        cart[productId] = (cart[productId] || 0) - 1;
+        if (cart[productId] <= 0) delete cart[productId];
+        renderCart();
+      }
+    });
+
+    document.getElementById('openCart').addEventListener('click', openCart);
+    document.getElementById('closeCart').addEventListener('click', closeCart);
+    document.getElementById('checkoutButton').addEventListener('click', createInvoice);
+    ELEMENTS.search.addEventListener('input', renderProducts);
+    ELEMENTS.modal.addEventListener('click', event => {
+      if (event.target === ELEMENTS.modal || event.target.closest('.modal-close')) closeModal();
+    });
+
+    document.getElementById('shopAddress').textContent =
+      STORE_INFO.address || 'برای ثبت نشانی با فروشگاه تماس بگیرید.';
+    document.getElementById('shopPhone').textContent =
+      STORE_INFO.phone || 'به‌زودی ثبت می‌شود';
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
