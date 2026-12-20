@@ -760,18 +760,18 @@
       context.fillText('سوپر مارکت فرجی', canvasWidth / 2, 68);
 
       context.textAlign = 'right';
-      context.font = 'bold 16px Tahoma';
+      context.font = 'bold 23px Tahoma';
       context.fillStyle = '#ffffff';
-      context.fillText(STORE_INFO.invoicePhone, canvasWidth - 28, 43);
-      context.fillText(STORE_INFO.phone, canvasWidth - 28, 76);
+      context.fillText(STORE_INFO.invoicePhone, canvasWidth - 28, 76);
+
+      context.textAlign = 'left';
+      context.font = 'bold 16px Tahoma';
+      context.fillText(`تاریخ: ${new Date().toLocaleDateString('fa-IR')}`, 28, 76);
 
       context.fillStyle = '#252a27';
       context.font = 'bold 25px Tahoma';
       context.fillText('فاکتور خرید', canvasWidth / 2, 158);
-      context.textAlign = 'left';
-      context.font = '16px Tahoma';
-      context.fillStyle = '#737b76';
-      context.fillText(`تاریخ: ${new Date().toLocaleDateString('fa-IR')}`, 35, 195);
+
 
       const columns = [
         { key: 'index', x: 770, align: 'right', title: 'ردیف' },
