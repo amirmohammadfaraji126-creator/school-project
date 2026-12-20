@@ -396,8 +396,10 @@
       font-size: 19px;
     }
     .invoice-image { width: 100%; border: 1px solid var(--line); border-radius: 9px; }
-    .invoice-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; flex-wrap: wrap; }
-    .invoice-actions p { flex: 1; color: var(--muted); font-size: 12px; }
+    .invoice-actions { display: flex; direction: rtl; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; flex-wrap: wrap; }
+    .invoice-actions p { flex: 0 0 100%; color: var(--muted); font-size: 12px; text-align: center; }
+    .invoice-actions .copy-phone-button { margin-right: auto; }
+    .invoice-actions .download-link { margin-left: auto; }
     .download-link, .copy-phone-button {
       display: inline-block;
       padding: 9px 17px;
@@ -743,7 +745,7 @@
       const canvasWidth = 820;
       const headerHeight = 220;
       canvas.width = canvasWidth;
-      canvas.height = headerHeight + (selectedProducts.length + 2) * rowHeight + 35;
+      canvas.height = headerHeight + (selectedProducts.length + 2) * rowHeight + 105;
 
       const context = canvas.getContext('2d');
       context.direction = 'rtl';
@@ -757,13 +759,19 @@
       context.font = 'bold 34px Tahoma';
       context.fillText('سوپر مارکت فرجی', canvasWidth / 2, 68);
 
+      context.textAlign = 'right';
+      context.font = 'bold 16px Tahoma';
+      context.fillStyle = '#ffffff';
+      context.fillText(STORE_INFO.invoicePhone, canvasWidth - 28, 43);
+      context.fillText(STORE_INFO.phone, canvasWidth - 28, 76);
+
       context.fillStyle = '#252a27';
       context.font = 'bold 25px Tahoma';
       context.fillText('فاکتور خرید', canvasWidth / 2, 158);
-      context.textAlign = 'right';
+      context.textAlign = 'left';
       context.font = '16px Tahoma';
       context.fillStyle = '#737b76';
-      context.fillText(`تاریخ: ${new Date().toLocaleDateString('fa-IR')}`, canvasWidth - 35, 195);
+      context.fillText(`تاریخ: ${new Date().toLocaleDateString('fa-IR')}`, 35, 195);
 
       const columns = [
         { key: 'index', x: 770, align: 'right', title: 'ردیف' },
@@ -824,6 +832,11 @@
       context.fillText('مبلغ نهایی', 770, totalY + 1);
       context.textAlign = 'left';
       context.fillText(`${formatNumber(grandTotal)} تومان`, 45, totalY + 1);
+
+      context.fillStyle = '#737b76';
+      context.font = 'bold 17px Tahoma';
+      context.textAlign = 'center';
+      context.fillText('لطفا عکس فاکتور را به شماره 09123727331 بفرستید.', canvasWidth / 2, canvas.height - 28);
 
       openInvoiceModal(canvas.toDataURL('image/png'));
     }
