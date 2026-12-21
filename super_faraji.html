@@ -1406,8 +1406,10 @@
 
           showToast('سفارش برای فروشگاه فرستاده شد.');
         })
-        .catch(() => {
-          showToast('فاکتور آماده شد؛ ارسال سفارش به فروشگاه ناموفق بود.');
+        .catch(error => {
+          console.error('خطای ارسال سفارش به فروشگاه:', error);
+          const detail = error && error.message ? error.message : 'خطای ناشناخته';
+          showToast('ارسال ناموفق: ' + detail);
         })
         .finally(() => clearTimeout(notifyTimeout));
     }
