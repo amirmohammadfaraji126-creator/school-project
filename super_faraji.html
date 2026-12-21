@@ -495,6 +495,12 @@
       text-align: center;
       font-size: 14px;
     }
+    .weighted-options { display: grid; gap: 10px; margin: 14px 0; }
+    .weighted-option { display: grid; grid-template-columns: 20px 1fr minmax(100px, 42%); align-items: center; gap: 9px; padding: 10px; border: 1px solid var(--line); border-radius: 11px; font-size: 13px; }
+    .weighted-option input[type="radio"] { width: 17px; height: 17px; accent-color: var(--green); margin: 0; }
+    .weighted-input { width: 100%; min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 8px; font: inherit; direction: rtl; }
+    .weighted-input:disabled { opacity: .45; background: #f3f4f3; }
+    .weighted-hint { color: var(--muted); font-size: 11px; }
     .picker-total {
       display: flex;
       justify-content: space-between;
@@ -686,13 +692,26 @@
         <p id="pickerUnitPrice"></p>
       </div>
     </div>
-    <div class="picker-quantity-row">
-      <span id="pickerQuantityLabel">تعداد</span>
+    <div class="picker-quantity-row" id="pickerCountRow">
+      <span>تعداد</span>
       <div class="picker-quantity">
         <button id="pickerDecrease" type="button">−</button>
         <strong id="pickerQuantity">۱</strong>
         <button id="pickerIncrease" type="button">+</button>
       </div>
+    </div>
+    <div id="weightedOptions" class="weighted-options" hidden>
+      <label class="weighted-option">
+        <input type="radio" name="weightedMode" value="weight" checked>
+        <span>وزن مورد نظر</span>
+        <input id="desiredWeight" class="weighted-input" type="number" min="1" step="1" inputmode="numeric" placeholder="گرم">
+      </label>
+      <label class="weighted-option">
+        <input type="radio" name="weightedMode" value="price">
+        <span>قیمت مورد نظر</span>
+        <input id="desiredPrice" class="weighted-input" type="number" min="1" step="1" inputmode="numeric" placeholder="تومان" disabled>
+      </label>
+      <p class="weighted-hint">یکی از دو گزینه را انتخاب کنید و مقدار دلخواه را بنویسید.</p>
     </div>
     <div class="picker-total">
       <span>قیمت نهایی</span>
@@ -773,7 +792,10 @@
       pickerImage: document.getElementById('pickerImage'),
       pickerTitle: document.getElementById('pickerTitle'),
       pickerUnitPrice: document.getElementById('pickerUnitPrice'),
-      pickerQuantityLabel: document.getElementById('pickerQuantityLabel'),
+      pickerCountRow: document.getElementById('pickerCountRow'),
+      weightedOptions: document.getElementById('weightedOptions'),
+      desiredWeight: document.getElementById('desiredWeight'),
+      desiredPrice: document.getElementById('desiredPrice'),
       pickerQuantity: document.getElementById('pickerQuantity'),
       pickerTotal: document.getElementById('pickerTotal'),
       pickerIncrease: document.getElementById('pickerIncrease'),
@@ -934,6 +956,8 @@
     let activeProductId = null;
     let selectionQuantity = 1;
 
+    let weightedMode = 'weight';
+
     function updateProductPicker() {
       const product = getProduct(activeProductId);
       if (!product) return;
@@ -944,11 +968,34 @@
       ELEMENTS.pickerUnitPrice.textContent = product.isWeighted
         ? `قیمت هر کیلو: ${formatPrice(product.price)}`
         : `قیمت هر عدد: ${formatPrice(product.price)}`;
-      ELEMENTS.pickerQuantityLabel.textContent = product.isWeighted ? 'گرم' : 'تعداد';
-      ELEMENTS.pickerQuantity.textContent = formatNumber(selectionQuantity);
-      ELEMENTS.pickerDecrease.textContent = product.isWeighted ? '−100' : '−';
-      ELEMENTS.pickerIncrease.textContent = product.isWeighted ? '+100' : '+';
-      ELEMENTS.pickerDecrease.disabled = selectionQuantity <= (product.isWeighted ? 100 : 1);
+
+      ELEMENTS.pickerCountRow.hidden = product.isWeighted;
+      ELEMENTS.weightedOptions.hidden = !product.isWeighted;
+      if (product.isWeighted) {
+        const grams = Math.max(1, Math.round(selectionQuantity));
+        ELEMENTS.desiredWeight.value = weightedMode === 'weight' ? grams : '';
+        ELEMENTS.desiredPrice.value = weightedMode === 'price' ? getLineTotal(product, grams) : '';
+        ELEMENTS.desiredWeight.disabled = weightedMode !== 'weight';
+        ELEMENTS.desiredPrice.disabled = weightedMode !== 'price';
+      } else {
+        ELEMENTS.pickerQuantity.textContent = formatNumber(selectionQuantity);
+        ELEMENTS.pickerDecrease.disabled = selectionQuantity <= 1;
+      }
+      ELEMENTS.pickerTotal.textContent = formatPrice(getLineTotal(product, selectionQuantity));
+    }
+
+    function updateWeightedSelection() {
+      const product = getProduct(activeProductId);
+      if (!product || !product.isWeighted) return;
+      if (weightedMode === 'weight') {
+        const grams = Number(ELEMENTS.desiredWeight.value);
+        if (Number.isFinite(grams) && grams > 0) selectionQuantity = Math.round(grams);
+      } else {
+        const price = Number(ELEMENTS.desiredPrice.value);
+        if (Number.isFinite(price) && price > 0) {
+          selectionQuantity = Math.max(1, Math.round(price * 1000 / product.price));
+        }
+      }
       ELEMENTS.pickerTotal.textContent = formatPrice(getLineTotal(product, selectionQuantity));
     }
 
@@ -957,6 +1004,9 @@
       if (!product) return;
       activeProductId = productId;
       selectionQuantity = product.isWeighted ? 100 : 1;
+      weightedMode = 'weight';
+      document.querySelector('input[name="weightedMode"][value="weight"]').checked = true;
+      document.querySelector('input[name="weightedMode"][value="price"]').checked = false;
       updateProductPicker();
       ELEMENTS.picker.classList.add('open');
       ELEMENTS.pickerBackdrop.classList.add('open');
@@ -971,7 +1021,7 @@
     function changePickerQuantity(direction) {
       const product = getProduct(activeProductId);
       if (!product) return;
-      const step = product.isWeighted ? 100 : 1;
+      const step = 1;
       selectionQuantity = Math.max(step, selectionQuantity + direction * step);
       updateProductPicker();
     }
@@ -979,6 +1029,18 @@
     function confirmProductSelection() {
       const product = getProduct(activeProductId);
       if (!product) return;
+      if (product.isWeighted) {
+        const enteredValue = Number(weightedMode === 'weight' ? ELEMENTS.desiredWeight.value : ELEMENTS.desiredPrice.value);
+        if (!Number.isFinite(enteredValue) || enteredValue <= 0) {
+          showToast(weightedMode === 'weight' ? 'وزن دلخواه را وارد کنید.' : 'قیمت دلخواه را وارد کنید.');
+          return;
+        }
+        if (weightedMode === 'weight') {
+          selectionQuantity = Math.round(enteredValue);
+        } else {
+          selectionQuantity = Math.max(1, Math.round(enteredValue * 1000 / product.price));
+        }
+      }
       cart[activeProductId] = (cart[activeProductId] || 0) + selectionQuantity;
       renderCart();
       closeProductPicker();
@@ -1174,6 +1236,14 @@
       }
     });
 
+    document.querySelectorAll('input[name="weightedMode"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        weightedMode = radio.value;
+        updateProductPicker();
+      });
+    });
+    ELEMENTS.desiredWeight.addEventListener('input', updateWeightedSelection);
+    ELEMENTS.desiredPrice.addEventListener('input', updateWeightedSelection);
     ELEMENTS.pickerIncrease.addEventListener('click', () => changePickerQuantity(1));
     ELEMENTS.pickerDecrease.addEventListener('click', () => changePickerQuantity(-1));
     ELEMENTS.pickerAdd.addEventListener('click', confirmProductSelection);
