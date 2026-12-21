@@ -1211,7 +1211,7 @@
       });
     }
 
-    function createInvoice() {
+    async function createInvoice() {
       const selectedProducts = Object.keys(cart)
         .filter(productId => cart[productId] > 0)
         .map(productId => ({ product: getProduct(productId), quantity: cart[productId] }))
@@ -1323,6 +1323,32 @@
       context.font = 'bold 17px Tahoma';
       context.textAlign = 'center';
       context.fillText('لطفا عکس فاکتور را به شماره 09123727331 بفرستید.', canvasWidth / 2, canvas.height - 28);
+
+      const orderLines = selectedProducts.map((item, index) => {
+        const lineTotal = getLineTotal(item.product, item.quantity);
+        return `${index + 1}. ${item.product.name} | ${getQuantityLabel(item.product, item.quantity)} | ${formatNumber(lineTotal)} تومان`;
+      });
+      const orderText = [
+        `زمان ثبت: ${invoiceDateTime.toLocaleString('fa-IR')}`,
+        ...orderLines,
+        `مبلغ کل: ${formatNumber(grandTotal)} تومان`
+      ].join('\\n');
+
+      try {
+        const notifyResponse = await fetch('https://tiny-firefly-b8ef.amirmohammadfaraji126.workers.dev', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ order: orderText })
+        });
+        const notifyResult = await notifyResponse.json();
+        if (!notifyResponse.ok || !notifyResult.ok) {
+          showToast('فاکتور آماده شد؛ فرستادن پیام سفارش ناموفق بود.');
+        } else {
+          showToast('سفارش برای فروشگاه فرستاده شد.');
+        }
+      } catch {
+        showToast('فاکتور آماده شد؛ ارتباط با فروشگاه برقرار نشد.');
+      }
 
       openInvoiceModal(canvas.toDataURL('image/png'));
     }
