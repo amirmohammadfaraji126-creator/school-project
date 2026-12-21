@@ -1356,10 +1356,10 @@
       context.fillStyle = '#252a27';
       context.font = 'bold 16px Tahoma';
       context.textAlign = 'right';
-      context.fillText(`نام مشتری: ${customer.name}`, canvasWidth - 28, totalY + 68);
-      context.fillText(`تلفن: ${customer.phone}`, canvasWidth - 28, totalY + 98);
-      context.fillText(`روش دریافت: ${customer.delivery}`, 28, totalY + 68);
-      if (customer.address) context.fillText(`نشانی: ${customer.address}`, 28, totalY + 98, 480);
+      context.fillText(`نام مشتری: ${customer.name}`, canvasWidth - 28, totalY + 68, canvasWidth - 56);
+      context.fillText(`تلفن: ${customer.phone}`, canvasWidth - 28, totalY + 98, canvasWidth - 56);
+      context.fillText(`روش دریافت: ${customer.delivery}`, canvasWidth - 28, totalY + 128, canvasWidth - 56);
+      if (customer.address) context.fillText(`نشانی: ${customer.address}`, canvasWidth - 28, totalY + 158, canvasWidth - 56);
 
 
       const orderLines = selectedProducts.map((item, index) => {
