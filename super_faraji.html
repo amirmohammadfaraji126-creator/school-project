@@ -1400,7 +1400,7 @@
             throw new Error('پاسخ نامعتبر از سرور');
           }
 
-          if (!notifyResponse.ok || notifyResult.success !== true) {
+          if (!notifyResponse.ok || (notifyResult.success !== true && notifyResult.ok !== true)) {
             throw new Error(notifyResult.error || 'ارسال سفارش ناموفق بود');
           }
 
