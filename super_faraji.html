@@ -1376,23 +1376,40 @@
         `مبلغ کل: ${formatNumber(grandTotal)} تومان`
       ].join('\\n');
 
-      try {
-        const notifyResponse = await fetch('https://tiny-firefly-b8ef.amirmohammadfaraji126.workers.dev', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ order: orderText, image: canvas.toDataURL('image/png') })
-        });
-        const notifyResult = await notifyResponse.json();
-        if (!notifyResponse.ok || !notifyResult.ok) {
-          showToast('فاکتور آماده شد؛ فرستادن پیام سفارش ناموفق بود.');
-        } else {
-          showToast('سفارش برای فروشگاه فرستاده شد.');
-        }
-      } catch {
-        showToast('فاکتور آماده شد؛ ارتباط با فروشگاه برقرار نشد.');
-      }
+      const invoiceImage = canvas.toDataURL('image/png');
 
-      openInvoiceModal(canvas.toDataURL('image/png'));
+      // فاکتور را بی‌درنگ نمایش بده؛ منتظر پاسخ سرور نمان.
+      openInvoiceModal(invoiceImage);
+
+      // فرستادن سفارش به بله در پس‌زمینه انجام می‌شود.
+      const notifyController = new AbortController();
+      const notifyTimeout = setTimeout(() => notifyController.abort(), 15000);
+
+      fetch('https://tiny-firefly-b8ef.amirmohammadfaraji126.workers.dev', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order: orderText, image: invoiceImage }),
+        signal: notifyController.signal
+      })
+        .then(async notifyResponse => {
+          const responseText = await notifyResponse.text();
+          let notifyResult = {};
+          try {
+            notifyResult = responseText ? JSON.parse(responseText) : {};
+          } catch {
+            throw new Error('پاسخ نامعتبر از سرور');
+          }
+
+          if (!notifyResponse.ok || notifyResult.success !== true) {
+            throw new Error(notifyResult.error || 'ارسال سفارش ناموفق بود');
+          }
+
+          showToast('سفارش برای فروشگاه فرستاده شد.');
+        })
+        .catch(() => {
+          showToast('فاکتور آماده شد؛ ارسال سفارش به فروشگاه ناموفق بود.');
+        })
+        .finally(() => clearTimeout(notifyTimeout));
     }
 
     document.addEventListener('click', event => {
