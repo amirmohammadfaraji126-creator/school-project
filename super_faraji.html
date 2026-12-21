@@ -1282,6 +1282,10 @@
       context.font = 'bold 14px Tahoma';
       context.fillText(`ساعت: ${invoiceDateTime.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })}`, 28, 75);
 
+      context.textAlign = 'right';
+      context.font = 'bold 15px Tahoma';
+      context.fillText('09123727331', canvasWidth - 28, 43);
+
       context.fillStyle = '#252a27';
       context.font = 'bold 25px Tahoma';
       context.fillText('فاکتور خرید', canvasWidth / 2, 158);
