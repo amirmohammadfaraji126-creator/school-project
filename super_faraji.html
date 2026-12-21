@@ -1383,7 +1383,7 @@
 
       // فرستادن سفارش به بله در پس‌زمینه انجام می‌شود.
       const notifyController = new AbortController();
-      const notifyTimeout = setTimeout(() => notifyController.abort(), 15000);
+      const notifyTimeout = setTimeout(() => notifyController.abort(), 60000);
 
       fetch('https://tiny-firefly-b8ef.amirmohammadfaraji126.workers.dev', {
         method: 'POST',
@@ -1505,26 +1505,8 @@
     document.getElementById('shopPhone').textContent =
       STORE_INFO.phone || 'به‌زودی ثبت می‌شود';
 
-    // با بازگشت مشتری به صفحه، سایت تازه‌سازی می‌شود.
-    let pageWasAway = false;
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') {
-        pageWasAway = true;
-        // سبد خرید با خروج مشتری پاک می‌شود تا بازگشت بعدی از صفر باشد.
-        try {
-          localStorage.removeItem('farajiMarketCartV3');
-        } catch {
-          // اگر ذخیره‌سازی در دسترس نبود، ادامه کار سایت متوقف نمی‌شود.
-        }
-      } else if (document.visibilityState === 'visible' && pageWasAway) {
-        window.location.reload();
-      }
-    });
-    window.addEventListener('pageshow', event => {
-      if (event.persisted && pageWasAway) {
-        window.location.reload();
-      }
-    });
+    // هنگام رفتن موقت به پس‌زمینه، صفحه را تازه‌سازی نکن؛
+    // این کار در Firefox موبایل می‌تواند ارسال سفارش را نیمه‌کاره قطع کند.
 
     renderProducts();
     renderCart();
