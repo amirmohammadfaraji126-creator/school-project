@@ -613,6 +613,62 @@
     @media (max-width: 380px) {
       .product-grid { grid-template-columns: 1fr; }
     }
+ 
+    :root {
+      --green: #168b83;
+      --green-dark: #116d69;
+      --green-soft: #e4f5f1;
+      --orange: #f28b62;
+      --text: #263638;
+      --muted: #718083;
+      --line: #e5eeeb;
+      --surface: #ffffff;
+      --page: #fffaf5;
+      --shadow: 0 10px 28px rgba(27, 86, 78, .09);
+    }
+    body { background: var(--page); }
+    .top-note { background: #fff0e7 !important; color: #a65336 !important; }
+    header { background: rgba(255,255,255,.96); border-bottom: 1px solid #e8efec; }
+    .brand-mark { background: linear-gradient(145deg,#20a69a,#11736e); }
+    .hero { background: linear-gradient(115deg,#168b83 0%,#25a89a 58%,#75c6a9 100%); box-shadow: 0 14px 30px rgba(22,139,131,.16); }
+    .cart-open, .primary-button { background: linear-gradient(135deg,#168b83,#116d69); }
+    .cart-open:hover, .primary-button:hover { background: #0e625e; }
+    .product-card { border-color: #e7eeea; box-shadow: 0 3px 12px rgba(39,81,73,.035); }
+    .product-card:hover { border-color: #a8d8cd; box-shadow: 0 10px 24px rgba(39,112,98,.11); }
+    .add-button { color: #117c73; background: #effaf6; border-color: #cce9df; }
+    .add-button:hover { background: #168b83; border-color: #168b83; }
+    .section-title, .subcategory-title { color: #167f78; }
+    footer { background: linear-gradient(130deg,#145f5c,#168b83); }
+    #toast { background: #145f5c; }
+    .advanced-filters {
+      margin: 0 0 28px; padding: 18px; border: 1px solid #e4eee9;
+      border-radius: 17px; background: linear-gradient(135deg,#ffffff,#f2faf6);
+      box-shadow: 0 8px 22px rgba(35,91,78,.055);
+    }
+    .filter-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px; color:#24514d; }
+    .filter-heading strong { font-size:15px; }
+    #resultsCount { color:#718083; font-size:12px; }
+    .filter-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .filter-controls label { display:grid; gap:6px; color:#647674; font-size:12px; font-weight:bold; }
+    .filter-controls select {
+      width:100%; min-width:0; height:42px; padding:0 12px; border:1px solid #dce9e4;
+      border-radius:10px; background:#fff; color:#29413e; font:inherit; outline:none;
+    }
+    .filter-controls select:focus { border-color:#69b9a8; box-shadow:0 0 0 3px rgba(22,139,131,.1); }
+    .search-wrap input { background:#fffdfb; border-color:#e4eae6; }
+    .search-wrap input:focus { border-color:#69b9a8; box-shadow:0 0 0 3px rgba(22,139,131,.1); }
+    .invoice-actions { justify-content:center; padding-top:5px; }
+    .invoice-actions p { color:#586b68; line-height:1.9; }
+    .invoice-actions .copy-phone-button, .invoice-actions .download-link { margin:0; min-width:125px; text-align:center; border-radius:10px; }
+    .download-link { background:linear-gradient(135deg,#168b83,#116d69); }
+    .copy-phone-button { background:linear-gradient(135deg,#f28b62,#df704b); }
+    .invoice-phone { color:#147e76; }
+    .modal-box { border:1px solid #e4eee9; box-shadow:0 20px 60px rgba(23,65,58,.18); }
+    @media (max-width:760px) {
+      .filter-controls { grid-template-columns:1fr; gap:9px; }
+      .advanced-filters { padding:14px; margin-bottom:21px; }
+    }
+
   </style>
 </head>
 <body>
@@ -641,6 +697,29 @@
         <p>محصولات مورد نیازتان را پیدا کنید و به سبد خرید اضافه کنید.</p>
       </div>
       <div class="hero-tag">همراه خریدهای هر روز شما</div>
+    </section>
+    <section class="advanced-filters" aria-label="فیلترهای پیشرفته محصولات">
+      <div class="filter-heading"><strong>پیدا کردن محصول</strong><span id="resultsCount">همه محصولات</span></div>
+      <div class="filter-controls">
+        <label>دسته‌بندی
+          <select id="categoryFilter"><option value="all">همه دسته‌ها</option></select>
+        </label>
+        <label>نوع کالا
+          <select id="unitFilter">
+            <option value="all">همه کالاها</option>
+            <option value="weighted">فقط کیلویی</option>
+            <option value="packaged">بسته‌ای و عددی</option>
+          </select>
+        </label>
+        <label>چینش
+          <select id="sortFilter">
+            <option value="default">پیش‌فرض</option>
+            <option value="cheap">ارزان‌ترین</option>
+            <option value="expensive">گران‌ترین</option>
+            <option value="name">نام محصول</option>
+          </select>
+        </label>
+      </div>
     </section>
     <div id="productSections"></div>
   </main>
@@ -780,6 +859,10 @@
     const ELEMENTS = {
       sections: document.getElementById('productSections'),
       search: document.getElementById('searchInput'),
+      categoryFilter: document.getElementById('categoryFilter'),
+      unitFilter: document.getElementById('unitFilter'),
+      sortFilter: document.getElementById('sortFilter'),
+      resultsCount: document.getElementById('resultsCount'),
       cartPanel: document.getElementById('cartPanel'),
       cartItems: document.getElementById('cartItems'),
       cartCount: document.getElementById('cartCount'),
@@ -859,19 +942,43 @@
       return `${column * 25}% ${row * 20}%`;
     }
 
+    function normalizeSearch(value) {
+      return String(value || '').toLocaleLowerCase('fa')
+        .replace(/[ي]/g, 'ی').replace(/[ك]/g, 'ک')
+        .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+        .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+        .replace(/[\u200c\s]+/g, ' ').trim();
+    }
+
     function renderProducts() {
-      const query = ELEMENTS.search.value.trim().toLocaleLowerCase('fa');
+      const query = normalizeSearch(ELEMENTS.search.value);
+      const selectedCategory = ELEMENTS.categoryFilter.value;
+      const selectedUnit = ELEMENTS.unitFilter.value;
+      const sortMode = ELEMENTS.sortFilter.value;
       let sectionHtml = '';
+      let visibleCount = 0;
 
       CATEGORIES.forEach(category => {
-        const matchingProducts = category.products
+        if (selectedCategory !== 'all' && selectedCategory !== category.id) return;
+        let matchingProducts = category.products
           .map((item, productIndex) => ({
             item,
-            id: `${category.id}-${productIndex}`
+            id: `${category.id}-${productIndex}`,
+            product: getProduct(`${category.id}-${productIndex}`)
           }))
-          .filter(({ item }) => !query || item[1].toLocaleLowerCase('fa').includes(query));
+          .filter(({ item, product }) => {
+            const matchesText = !query || normalizeSearch(item[1]).includes(query) || normalizeSearch(category.name).includes(query);
+            const matchesUnit = selectedUnit === 'all' ||
+              (selectedUnit === 'weighted' && product.isWeighted) ||
+              (selectedUnit === 'packaged' && !product.isWeighted);
+            return matchesText && matchesUnit;
+          });
 
+        if (sortMode === 'cheap') matchingProducts.sort((a,b) => a.item[2] - b.item[2]);
+        if (sortMode === 'expensive') matchingProducts.sort((a,b) => b.item[2] - a.item[2]);
+        if (sortMode === 'name') matchingProducts.sort((a,b) => a.item[1].localeCompare(b.item[1], 'fa'));
         if (!matchingProducts.length) return;
+        visibleCount += matchingProducts.length;
 
         sectionHtml += `
           <section class="category-section">
@@ -895,7 +1002,8 @@
           </section>`;
       });
 
-      ELEMENTS.sections.innerHTML = sectionHtml || '<div class="empty-state">محصولی با این نام پیدا نشد.</div>';
+      ELEMENTS.resultsCount.textContent = `${formatNumber(visibleCount)} محصول پیدا شد`;
+      ELEMENTS.sections.innerHTML = sectionHtml || '<div class="empty-state">محصولی با این مشخصات پیدا نشد؛ فیلترها را تغییر دهید.</div>';
     }
 
     function getLineTotal(product, quantity) {
@@ -1156,9 +1264,9 @@
       ];
 
       const tableTop = headerHeight;
-      context.fillStyle = '#edf3ef';
+      context.fillStyle = '#e8f5f1';
       context.fillRect(20, tableTop - 8, canvasWidth - 40, rowHeight);
-      context.fillStyle = '#29483b';
+      context.fillStyle = '#176f69';
       context.font = 'bold 16px Tahoma';
       columns.forEach(column => {
         context.textAlign = column.align;
@@ -1172,7 +1280,7 @@
         grandTotal += lineTotal;
 
         if (index % 2 === 1) {
-          context.fillStyle = '#fafbf9';
+          context.fillStyle = '#fff8f3';
           context.fillRect(20, y - 30, canvasWidth - 40, rowHeight);
         }
 
@@ -1200,7 +1308,7 @@
       });
 
       const totalY = tableTop + rowHeight * (selectedProducts.length + 1) + 21;
-      context.fillStyle = '#29483b';
+      context.fillStyle = '#176f69';
       context.fillRect(20, totalY - 30, canvasWidth - 40, rowHeight + 4);
       context.fillStyle = '#ffffff';
       context.font = 'bold 19px Tahoma';
@@ -1291,7 +1399,16 @@
         showToast(copied ? 'نشانی ایمیل کپی شد.' : 'کپی ایمیل انجام نشد.');
       }
     });
+    CATEGORIES.forEach(category => {
+      const option = document.createElement('option');
+      option.value = category.id;
+      option.textContent = category.name;
+      ELEMENTS.categoryFilter.appendChild(option);
+    });
     ELEMENTS.search.addEventListener('input', renderProducts);
+    ELEMENTS.categoryFilter.addEventListener('change', renderProducts);
+    ELEMENTS.unitFilter.addEventListener('change', renderProducts);
+    ELEMENTS.sortFilter.addEventListener('change', renderProducts);
     ELEMENTS.modal.addEventListener('click', event => {
       if (event.target === ELEMENTS.modal || event.target.closest('.modal-close')) closeModal();
     });
