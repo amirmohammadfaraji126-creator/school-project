@@ -810,7 +810,6 @@
     const STORE_INFO = {
       address: 'تهران، منطقه ۱۵، خیابان ۱۷ شهریور جنوبی، خیابان رضایی شرقی (منصور)، ایستگاه موزاییک‌سازی، کوچه مردانی، نبش کوچه خاوری (رسول رهقی)، پلاک ۱۱، سوپرمارکت سادات',
       phone: '02133720432',
-      invoicePhone: '09123727331'
     };
 
     // فهرست محصولات فروشگاه؛ قیمت‌ها به تومان هستند.
@@ -1187,31 +1186,63 @@
         <h2 style="font-size:18px;margin:2px 0 14px">فاکتور خرید</h2>
         <img class="invoice-image" src="${invoiceImage}" alt="فاکتور خرید">
         <div class="invoice-actions">
-          <p>لطفا عکس فاکتور را به شماره <span class="invoice-phone">09123727331</span> بفرستید.</p>
-          <button class="copy-phone-button" id="copyInvoicePhone" type="button">کپی شماره</button>
+          <p>فاکتور سفارش شما ثبت شد و برای فروشگاه فرستاده شد.</p>
           <a class="download-link" href="${invoiceImage}" download="factor-faraji-market.png">دریافت فاکتور</a>
         </div>`;
       ELEMENTS.modal.classList.add('open');
-      document.getElementById('copyInvoicePhone').addEventListener('click', async () => {
-        const phone = '09123727331';
-        try {
-          await navigator.clipboard.writeText(phone);
-          showToast('شماره کپی شد.');
-        } catch {
-          const helper = document.createElement('textarea');
-          helper.value = phone;
-          helper.style.position = 'fixed';
-          helper.style.opacity = '0';
-          document.body.appendChild(helper);
-          helper.select();
-          const copied = document.execCommand('copy');
-          helper.remove();
-          showToast(copied ? 'شماره کپی شد.' : 'کپی شماره انجام نشد.');
+
+    }
+
+    function createInvoice() {
+      if (!Object.keys(cart).some(productId => cart[productId] > 0)) return;
+      ELEMENTS.modalContent.innerHTML = `
+        <button class="modal-close" type="button" aria-label="بستن">×</button>
+        <h2 style="font-size:19px;margin:4px 0 16px">اطلاعات ثبت سفارش</h2>
+        <form id="customerOrderForm" style="display:grid;gap:12px;text-align:right">
+          <label>نام و نام خانوادگی
+            <input id="customerName" required maxlength="80" autocomplete="name" placeholder="نام شما" style="width:100%;padding:12px;border:1px solid #d5e2dc;border-radius:10px;margin-top:6px">
+          </label>
+          <label>شماره تلفن
+            <input id="customerPhone" required maxlength="15" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxxx" style="width:100%;padding:12px;border:1px solid #d5e2dc;border-radius:10px;margin-top:6px">
+          </label>
+          <fieldset style="border:1px solid #d5e2dc;border-radius:10px;padding:12px">
+            <legend>روش دریافت سفارش</legend>
+            <label style="display:block;margin:7px 0"><input type="radio" name="deliveryMethod" value="حضوری" checked> تحویل حضوری از فروشگاه</label>
+            <label style="display:block;margin:7px 0"><input type="radio" name="deliveryMethod" value="ارسال با پیک"> ارسال به نشانی من</label>
+          </fieldset>
+          <label id="deliveryAddressWrap" hidden>نشانی کامل
+            <textarea id="deliveryAddress" rows="3" maxlength="500" placeholder="نشانی، پلاک و واحد" style="width:100%;padding:12px;border:1px solid #d5e2dc;border-radius:10px;margin-top:6px"></textarea>
+          </label>
+          <button type="submit" class="primary-button" style="width:100%;padding:13px;border:0;border-radius:10px;cursor:pointer">ثبت نهایی سفارش</button>
+        </form>`;
+      ELEMENTS.modal.classList.add('open');
+      const addressWrap = document.getElementById('deliveryAddressWrap');
+      document.querySelectorAll('input[name="deliveryMethod"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          const delivery = document.querySelector('input[name="deliveryMethod"]:checked').value === 'ارسال با پیک';
+          addressWrap.hidden = !delivery;
+          document.getElementById('deliveryAddress').required = delivery;
+        });
+      });
+      document.getElementById('customerOrderForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const customer = {
+          name: document.getElementById('customerName').value.trim(),
+          phone: document.getElementById('customerPhone').value.trim(),
+          delivery: document.querySelector('input[name="deliveryMethod"]:checked').value,
+          address: document.getElementById('deliveryAddress').value.trim()
+        };
+        if (!customer.name || !/^\+?[0-9۰-۹٠-٩\s()-]{8,15}$/.test(customer.phone)) {
+          showToast('نام و شماره تلفن معتبر را وارد کنید.'); return;
         }
+        if (customer.delivery === 'ارسال با پیک' && !customer.address) {
+          showToast('نشانی را وارد کنید.'); return;
+        }
+        buildAndSubmitInvoice(customer);
       });
     }
 
-    async function createInvoice() {
+    async function buildAndSubmitInvoice(customer) {
       const selectedProducts = Object.keys(cart)
         .filter(productId => cart[productId] > 0)
         .map(productId => ({ product: getProduct(productId), quantity: cart[productId] }))
@@ -1224,7 +1255,7 @@
       const canvasWidth = 820;
       const headerHeight = 220;
       canvas.width = canvasWidth;
-      canvas.height = headerHeight + (selectedProducts.length + 2) * rowHeight + 105;
+      canvas.height = headerHeight + (selectedProducts.length + 2) * rowHeight + 155;
 
       const context = canvas.getContext('2d');
       context.direction = 'rtl';
@@ -1243,7 +1274,6 @@
       context.textAlign = 'right';
       context.font = 'bold 23px Tahoma';
       context.fillStyle = '#ffffff';
-      context.fillText(STORE_INFO.invoicePhone, canvasWidth - 28, 76);
 
       const invoiceDateTime = new Date();
       context.textAlign = 'left';
@@ -1319,10 +1349,14 @@
       context.textAlign = 'left';
       context.fillText(`${formatNumber(grandTotal)} تومان`, 45, totalY + 1);
 
-      context.fillStyle = '#737b76';
-      context.font = 'bold 17px Tahoma';
-      context.textAlign = 'center';
-      context.fillText('لطفا عکس فاکتور را به شماره 09123727331 بفرستید.', canvasWidth / 2, canvas.height - 28);
+      context.fillStyle = '#252a27';
+      context.font = 'bold 16px Tahoma';
+      context.textAlign = 'right';
+      context.fillText(`نام مشتری: ${customer.name}`, canvasWidth - 28, totalY + 68);
+      context.fillText(`تلفن: ${customer.phone}`, canvasWidth - 28, totalY + 98);
+      context.fillText(`روش دریافت: ${customer.delivery}`, 28, totalY + 68);
+      if (customer.address) context.fillText(`نشانی: ${customer.address}`, 28, totalY + 98, 480);
+
 
       const orderLines = selectedProducts.map((item, index) => {
         const lineTotal = getLineTotal(item.product, item.quantity);
@@ -1330,6 +1364,10 @@
       });
       const orderText = [
         `زمان ثبت: ${invoiceDateTime.toLocaleString('fa-IR')}`,
+        `نام مشتری: ${customer.name}`,
+        `شماره تلفن: ${customer.phone}`,
+        `روش دریافت: ${customer.delivery}`,
+        ...(customer.address ? [`نشانی: ${customer.address}`] : []),
         ...orderLines,
         `مبلغ کل: ${formatNumber(grandTotal)} تومان`
       ].join('\\n');
@@ -1338,7 +1376,7 @@
         const notifyResponse = await fetch('https://tiny-firefly-b8ef.amirmohammadfaraji126.workers.dev', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ order: orderText })
+          body: JSON.stringify({ order: orderText, image: canvas.toDataURL('image/png') })
         });
         const notifyResult = await notifyResponse.json();
         if (!notifyResponse.ok || !notifyResult.ok) {
