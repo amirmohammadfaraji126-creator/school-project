@@ -223,14 +223,31 @@
       box-shadow: var(--shadow);
     }
     .product-icon {
-      width: 62px;
-      height: 62px;
-      flex: 0 0 62px;
+      width: 72px;
+      height: 60px;
+      flex: 0 0 72px;
       display: grid;
       place-items: center;
+      overflow: hidden;
+      border: 1px solid var(--line);
       border-radius: 12px;
-      background: var(--green-soft);
-      font-size: 31px;
+      background: #fff;
+    }
+    .product-photo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .product-fallback {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+    }
+    .product-fallback[hidden], .cart-item-fallback[hidden], .picker-fallback[hidden] {
+      display: none;
     }
     .product-info { min-width: 0; flex: 1; }
     .product-info h3 {
@@ -341,13 +358,23 @@
       border-bottom: 1px solid var(--line);
     }
     .cart-item-icon {
-      width: 43px;
-      height: 43px;
+      width: 48px;
+      height: 40px;
+      flex: 0 0 48px;
+      object-fit: contain;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+    }
+    .cart-item-fallback {
+      width: 48px;
+      height: 40px;
       display: grid;
       place-items: center;
+      flex: 0 0 48px;
       border-radius: 9px;
       background: var(--green-soft);
-      font-size: 24px;
+      font-size: 23px;
     }
     .cart-item-info { flex: 1; min-width: 0; }
     .cart-item-info b { display: block; font-size: 13px; }
@@ -446,14 +473,27 @@
       background: var(--green-soft);
     }
     .picker-image {
-      width: 72px;
-      height: 72px;
-      flex: 0 0 72px;
+      width: 84px;
+      height: 70px;
+      flex: 0 0 84px;
       display: grid;
       place-items: center;
+      overflow: hidden;
+      border: 1px solid var(--line);
       border-radius: 13px;
       background: #fff;
-      font-size: 42px;
+    }
+    .picker-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .picker-fallback {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+      font-size: 37px;
     }
     .picker-product h3 { margin-bottom: 4px; font-size: 16px; }
     .picker-product p { color: var(--muted); font-size: 12px; }
@@ -709,28 +749,46 @@
       invoicePhone: '09123727331'
     };
 
-    // هفت بخش مستقل؛ هر بخش دقیقاً سه محصول دارد.
+    // فهرست تازه محصولات فروشگاه؛ قیمت‌ها به تومان هستند.
+    // پارامتر آخر مشخص می‌کند کالا عددی است یا کیلویی.
     const CATEGORIES = [
-      { id: '0-0', name: 'شیر و نوشیدنی لبنی', products: [
-        ['🥛', 'شیر کم‌چرب', 42000], ['🥛', 'شیر پرچرب', 47000], ['🥤', 'دوغ', 35000]
+      { id: '0-0', name: 'خیارشور و ترشیجات', products: [
+        ['🥒', 'خیارشور خانگی فله', 300000, 'https://km-food.co.uk/api/image/file/12570', true],
+        ['🥒', 'خیارشور خانگی ۹۰۰ گرمی', 350000, 'https://km-food.co.uk/api/image/file/12570', false],
+        ['🥒', 'خیارشور خانگی ۱٫۵ کیلویی', 550000, 'https://km-food.co.uk/api/image/file/12570', false],
+        ['🥒', 'خیارشور خانگی ۲٫۲ کیلویی', 650000, 'https://km-food.co.uk/api/image/file/12570', false],
+        ['🍆', 'ترشی بادمجان', 350000, 'https://pendirhan.com/cdn/shop/collections/Adsiz_tasarim_52.png?v=1767895613', false],
+        ['🥗', 'ترشی', 350000, 'https://pendirhan.com/cdn/shop/collections/Adsiz_tasarim_52.png?v=1767895613', false]
       ]},
-      { id: '0-1', name: 'پنیر و کره', products: [
-        ['🧀', 'پنیر سفید', 95000], ['🧈', 'کره حیوانی', 85000], ['🧀', 'پنیر خامه‌ای', 78000]
+      { id: '0-1', name: 'زعفران', products: [
+        ['🌺', 'زعفران ۰٫۵ گرمی', 250000, 'https://theorganic.pk/cdn/shop/files/Premium_saffron_threads_deep_red_colour_Pakistan.jpg?v=1779168562&width=600', false],
+        ['🌺', 'زعفران ۱ گرمی', 450000, 'https://theorganic.pk/cdn/shop/files/Premium_saffron_threads_deep_red_colour_Pakistan.jpg?v=1779168562&width=600', false],
+        ['🌺', 'زعفران ۱ مثقالی', 1600000, 'https://theorganic.pk/cdn/shop/files/Premium_saffron_threads_deep_red_colour_Pakistan.jpg?v=1779168562&width=600', false]
       ]},
-      { id: '0-2', name: 'ماست و صبحانه', products: [
-        ['🍶', 'ماست ساده', 58000], ['🍶', 'ماست موسیر', 62000], ['🍯', 'عسل', 180000]
+      { id: '0-2', name: 'محصولات خانگی', products: [
+        ['🍒', 'کمپوت گیلاس خانگی', 350000, 'https://www.premiko.eu/img/46352/210-00005/500x500,r/210-00005.jpg?time=1769272758', false],
+        ['🌹', 'گلاب خانگی', 400000, 'https://ofdusa.com/cdn/shop/files/RoseWater10FLOZ_grande.jpg?v=1682975026', false],
+        ['🌿', 'عرق نعناع خانگی', 400000, 'https://purebotanicacompany.com/cdn/shop/products/resizedmintwaterfrontpure-botanica-035.jpg?v=1667930987', false],
+        ['🍎', 'سرکه سیب خانگی', 350000, 'https://images.hollandandbarrettimages.co.uk/productimages/HB/750/048732_A.png', false]
       ]},
-      { id: '1-0', name: 'نوشیدنی‌ها', products: [
-        ['💧', 'آب معدنی', 10000], ['🥤', 'نوشابه', 28000], ['🧃', 'آبمیوه', 38000]
+      { id: '1-0', name: 'آجیل و خشکبار', products: [
+        ['🌰', 'گردوی ایرانی', 2500000, 'https://www.jiomart.com/images/product/original/rvl8t67nmd/go-kitchen-premium-california-walnuts-without-shell-akhrot-giri-walnut-kernels-high-in-protein-iron-low-calorie-walnut-400gm-product-images-orvl8t67nmd-p603079864-0-202307141143.jpg?im=Resize%3D%281000%2C1000%29', true],
+        ['🔴', 'زرشک', 1200000, 'https://raya-boutique.fr/cdn/shop/files/Epines_vinettes_bio_2_48a14001-d172-402c-adef-f78d635fcc71_900x.jpg?v=1733739982', true],
+        ['🍇', 'کشمش سبز', 600000, 'https://asanshop.cz/cdn/shop/files/ChatGPTImageApr2_2025_05_29_14PM.png?v=1743607982&width=1445', true],
+        ['🍇', 'کشمش پلویی', 800000, 'https://al-tammar.com/cdn/shop/files/Mixdryfruits.webp?v=1769415945&width=1946', true],
+        ['🌻', 'تخمه دورسفید', 900000, 'https://www.ebag.bg/products/images/104240/800', true],
+        ['🎃', 'تخمه کدو معمولی', 1700000, 'https://static.webx.pk/files/18781/Images/Thumbnails-Large/roasted-pumpkin-seeds-in-shell-18781-0-160126112426856.webp', true],
+        ['🎃', 'تخمه کدو دوآتیشه', 1700000, 'https://static.webx.pk/files/18781/Images/Thumbnails-Large/roasted-pumpkin-seeds-in-shell-18781-0-160126112426856.webp', true],
+        ['🥜', 'بادام‌زمینی آستانه', 1100000, 'https://al-tammar.com/cdn/shop/files/Mixdryfruits.webp?v=1769415945&width=1946', true]
       ]},
-      { id: '1-1', name: 'چای و قهوه', products: [
-        ['🍵', 'چای ایرانی', 165000], ['☕', 'قهوه فوری', 95000], ['🍵', 'چای سبز', 115000]
+      { id: '1-1', name: 'زیتون و لبنیات', products: [
+        ['🫒', 'زیتون بدون هسته', 550000, 'https://www.madewithdelmonte.in/public/upload/image/pitted-green-olives-product.png', true],
+        ['🫒', 'زیتون با هسته', 500000, 'https://pendirhan.com/cdn/shop/collections/Adsiz_tasarim_52.png?v=1767895613', true],
+        ['🥣', 'کشک سنتی', 400000, 'https://www.kalamala.com/cdn/shop/products/pasteurized-whey-kashk-almas-754086_1024x1024.jpg?v=1695043827', true]
       ]},
-      { id: '2-0', name: 'تنقلات شور', products: [
-        ['🍟', 'چیپس', 35000], ['🌽', 'پفک', 18000], ['🥨', 'چوب‌شور', 22000]
-      ]},
-      { id: '2-1', name: 'آجیل و خشکبار', products: [
-        ['🥜', 'بادام‌زمینی', 85000], ['🌻', 'تخمه آفتابگردان', 55000], ['🍇', 'کشمش', 70000]
+      { id: '2-0', name: 'فرآورده‌های گوشتی', products: [
+        ['🥩', 'ژامبون گوشت', 950000, 'https://www.yeme.sk/data/images/products/31132/hovaedzia-sunka-97-nvfj2_full.jpg', false],
+        ['🍗', 'ژامبون مرغ', 900000, 'https://cdn.meatigo.com/product/1715939819268_Chicken_Ham_%28Frozen%29', false]
       ]}
     ];
 
@@ -772,7 +830,8 @@
           icon: product[0],
           name: product[1],
           price: product[2],
-          isWeighted: category.id === '2-1'
+          image: product[3],
+          isWeighted: product[4] === true
         });
       });
     });
@@ -781,7 +840,7 @@
 
     function loadCart() {
       try {
-        const savedCart = JSON.parse(localStorage.getItem('farajiMarketCart') || '{}');
+        const savedCart = JSON.parse(localStorage.getItem('farajiMarketCartV2') || '{}');
         Object.keys(savedCart).forEach(productId => {
           const product = productList.find(item => item.id === productId);
           if (product && product.isWeighted && savedCart[productId] > 0 && savedCart[productId] < 100) {
@@ -796,7 +855,7 @@
 
     function saveCart() {
       try {
-        localStorage.setItem('farajiMarketCart', JSON.stringify(cart));
+        localStorage.setItem('farajiMarketCartV2', JSON.stringify(cart));
       } catch {
         // اگر ذخیره‌سازی مرورگر در دسترس نبود، خرید در همین صفحه ادامه پیدا می‌کند.
       }
@@ -824,15 +883,19 @@
           <section class="category-section">
             <div class="section-heading">
               <h2 class="section-title">${category.name}</h2>
-              <span class="section-count">۳ محصول</span>
+              <span class="section-count">${formatNumber(matchingProducts.length)} محصول</span>
             </div>
             <div class="product-grid">
               ${matchingProducts.map(({ item, id }) => `
                 <article class="product-card">
-                  <div class="product-icon" aria-hidden="true">${item[0]}</div>
+                  <div class="product-icon">
+                    <img class="product-photo" src="${getProduct(id).image}" alt="${item[1]}" loading="lazy" onerror="this.hidden=true; this.nextElementSibling.hidden=false">
+                    <span class="product-fallback" hidden>${item[0]}</span>
+                  </div>
                   <div class="product-info">
                     <h3>${item[1]}</h3>
-                    <div class="product-price">${category.id === '2-1' ? 'قیمت هر کیلو: ' : ''}${formatPrice(item[2])}</div>
+                    <div class="product-price">${formatPrice(item[2])}</div>
+                    <div class="product-unit">${getProduct(id).isWeighted ? 'قیمت هر کیلو' : 'قیمت هر بسته یا عدد'}</div>
                   </div>
                   <button class="add-button" type="button" data-add="${id}" aria-label="افزودن ${item[1]}">+</button>
                 </article>
@@ -872,7 +935,10 @@
 
           return `
             <div class="cart-item">
-              <div class="cart-item-icon">${product.icon}</div>
+              <div class="cart-item-icon">
+                <img class="product-photo" src="${product.image}" alt="" loading="lazy" onerror="this.hidden=true; this.nextElementSibling.hidden=false">
+                <span class="cart-item-fallback" hidden>${product.icon}</span>
+              </div>
               <div class="cart-item-info">
                 <b>${product.name}</b>
                 <small>${product.isWeighted ? `قیمت هر کیلو: ${formatPrice(product.price)}` : `قیمت هر عدد: ${formatPrice(product.price)}`}</small>
@@ -907,7 +973,9 @@
       const product = getProduct(activeProductId);
       if (!product) return;
 
-      ELEMENTS.pickerImage.textContent = product.icon;
+      ELEMENTS.pickerImage.innerHTML = `
+        <img src="${product.image}" alt="${product.name}" loading="lazy" onerror="this.hidden=true; this.nextElementSibling.hidden=false">
+        <span class="picker-fallback" hidden>${product.icon}</span>`;
       ELEMENTS.pickerTitle.textContent = product.name;
       ELEMENTS.pickerUnitPrice.textContent = product.isWeighted
         ? `قیمت هر کیلو: ${formatPrice(product.price)}`
@@ -1205,7 +1273,7 @@
         pageWasAway = true;
         // سبد خرید با خروج مشتری پاک می‌شود تا بازگشت بعدی از صفر باشد.
         try {
-          localStorage.removeItem('farajiMarketCart');
+          localStorage.removeItem('farajiMarketCartV2');
         } catch {
           // اگر ذخیره‌سازی در دسترس نبود، ادامه کار سایت متوقف نمی‌شود.
         }
