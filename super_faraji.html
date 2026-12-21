@@ -1054,11 +1054,11 @@
       saveCart();
     }
 
-    function showToast(message) {
+    function showToast(message, duration = 1600) {
       ELEMENTS.toast.textContent = message;
       ELEMENTS.toast.classList.add('show');
       clearTimeout(showToast.timeout);
-      showToast.timeout = setTimeout(() => ELEMENTS.toast.classList.remove('show'), 1600);
+      showToast.timeout = setTimeout(() => ELEMENTS.toast.classList.remove('show'), duration);
     }
 
     let activeProductId = null;
@@ -1409,7 +1409,7 @@
         .catch(error => {
           console.error('خطای ارسال سفارش به فروشگاه:', error);
           const detail = error && error.message ? error.message : 'خطای ناشناخته';
-          showToast('ارسال ناموفق: ' + detail);
+          showToast('ارسال ناموفق: ' + detail, 12000);
         })
         .finally(() => clearTimeout(notifyTimeout));
     }
