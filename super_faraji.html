@@ -933,6 +933,13 @@
       }
     }
 
+    // نگهداری سبد خرید هنگام تازه‌سازی یا بستن صفحه
+    window.addEventListener('pagehide', saveCart);
+    window.addEventListener('beforeunload', saveCart);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveCart();
+    });
+
     function getProduct(productId) {
       return productList.find(product => product.id === productId);
     }
